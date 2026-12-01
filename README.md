@@ -36,7 +36,7 @@ Op een festival, in een vol park of op een druk strand raak je je vrienden snel 
 | --- | --- |
 | **Aanmelden** | Aanmelden of een account maken. |
 | **Start** | Je actieve groep, al je groepen en snelkoppelingen. |
-| **Kaart** | Radar met jou in het midden en je vrienden rondom, live bijgewerkt. Knop om je locatie te pauzeren. |
+| **Kaart** | Radar met jou in het midden en je vrienden rondom, live bijgewerkt. Bovenaan de lijst sta jij: tik erop om te zeggen waar je bent (bv. "Bij de gele vlag"). Knop om je locatie te pauzeren. |
 | **Vriend zoeken** | Pijl naar je vriend, de afstand en de GPS-nauwkeurigheid. |
 | **Flash** | Je scherm knippert in een felle kleur, zodat je vriend je ziet. |
 | **Groep** | Groepscode en leden bekijken, groep verlaten. |
@@ -75,8 +75,9 @@ Je hebt twee accounts nodig, op twee toestellen of op één gsm en de webversie.
 4. Op het tweede toestel: maak een account, tik op **Code invoeren**, vul de code in en open de kaart.
 5. Je ziet elkaar nu op de radar, met de afstand. Wandel een stukje: de afstand verandert binnen enkele seconden.
 6. Tik op je vriend: de pijl wijst naar hem en je ziet de GPS-nauwkeurigheid (bv. "GPS ± 8 m").
-7. Tik op **Live** om te pauzeren: op het andere toestel staat bij jou nu "Deelt geen locatie".
-8. Ga naar **Instellingen > Locatie**: daar zie je of de toegang tot je locatie is toegestaan.
+7. Tik op de rij **Jij** bovenaan de lijst, schrijf waar je bent (bv. "Bij de ingang") en tik op **Opslaan**. Op het andere toestel staat die tekst bij "Bericht van ..." als je vriend jou zoekt.
+8. Tik op **Live** om te pauzeren: op het andere toestel staat bij jou nu "Deelt geen locatie".
+9. Ga naar **Instellingen > Locatie**: daar zie je of de toegang tot je locatie is toegestaan.
 
 In de demo-groep **De Bende** sta je op een vaste plek op het festivalterrein als je er niet in de buurt bent. Zo kan je de app ook alleen uitproberen.
 
@@ -169,6 +170,7 @@ Jongeren van 16 tot 30 jaar die in groep op stap gaan: naar een festival, het st
 - [x] Je echte locatie live delen via GPS
 - [x] Thema en taal overnemen van je gsm, of zelf kiezen
 - [x] Profiel aanpassen
+- [x] Jezelf zien op de kaart en zeggen waar je bent
 
 **Fase 3: volgende stappen**
 

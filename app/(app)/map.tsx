@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { FriendRow } from '../../src/components/FriendRow';
 import { goBack, IconButton } from '../../src/components/IconButton';
 import { LiveMap } from '../../src/components/LiveMap';
+import { MeRow } from '../../src/components/MeRow';
 import { Badge } from '../../src/components/primitives/Badge';
 import { EmptyState } from '../../src/components/primitives/EmptyState';
 import { Icon } from '../../src/components/primitives/Icon';
@@ -13,14 +14,17 @@ import { Radar } from '../../src/components/Radar';
 import { StyledButton } from '../../src/components/StyledButton';
 import { useLocationSharing } from '../../src/hooks/useLocationSharing';
 import { openPhoneSettings } from '../../src/lib/location';
+import { shareLocation as uploadLocation } from '../../src/services/groupService';
 import { useGroups } from '../../src/state/GroupContext';
 import { useSettings, useT } from '../../src/state/SettingsContext';
+import { useAuthStore } from '../../src/state/useAuthStore';
 import { colors, radius, themed } from '../../src/theme';
 import type { Member } from '../../src/types/Group';
 
 export default function MapScreen() {
   const t = useT();
-  const { group, members, places, myMemberId, myPosition, status, error } = useGroups();
+  const user = useAuthStore((s) => s.user);
+  const { group, members, places, myMemberId, myPosition, status, error, refreshMembers } = useGroups();
   const { mapView, shareLocation, update } = useSettings();
   const permission = useLocationSharing(shareLocation);
 
@@ -56,6 +60,14 @@ export default function MapScreen() {
   const live = friends.filter((m) => m.location !== null).length;
   const openFriend = (member: Member) => router.push({ pathname: '/friend', params: { id: member.id } });
   const toggleSharing = () => update({ shareLocation: !shareLocation });
+  const me = members.find((m) => m.id === myMemberId);
+  const canEditNote = shareLocation && myPosition !== null && myMemberId !== null;
+
+  const saveNote = async (note: string) => {
+    if (myMemberId === null || myPosition === null) return;
+    await uploadLocation({ id: myMemberId, groupId: group.id }, myPosition, note);
+    await refreshMembers();
+  };
 
   const demoNotice =
     myPosition?.isDemo !== true
@@ -68,101 +80,112 @@ export default function MapScreen() {
 
   return (
     <Screen padding="none" scrollable={false}>
-      <View style={styles.header}>
-        <IconButton icon="home-outline" label={t('toHome')} onPress={() => goBack('/')} testID="home-button" />
-        <View style={{ flex: 1 }}>
-          {group.eventName !== '' && <Text size="sm" color={colors.textMuted}>{group.eventName}</Text>}
-          <Text size="xl" weight="bold" display>{group.name}</Text>
-        </View>
-        <Pressable
-          onPress={toggleSharing}
-          accessibilityRole="switch"
-          accessibilityState={{ checked: shareLocation }}
-          accessibilityLabel={shareLocation ? t('pauseSharing') : t('resumeSharing')}
-          testID="share-toggle"
-        >
-          <Badge label={shareLocation ? t('live') : t('paused')} variant={shareLocation ? 'success' : 'warning'} />
-        </Pressable>
-        <IconButton icon="people-outline" label={t('groupAndInvite')} onPress={() => router.push('/group')} testID="group-button" />
-      </View>
-
-      {demoNotice !== null && (
-        <View style={styles.notice}>
-          <Icon name="information-circle-outline" size={18} color={colors.warning} />
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <View style={styles.header}>
+          <IconButton icon="home-outline" label={t('toHome')} onPress={() => goBack('/')} testID="home-button" />
           <View style={{ flex: 1 }}>
-            <Text size="sm" color={colors.warning}>{demoNotice}</Text>
+            {group.eventName !== '' && <Text size="sm" color={colors.textMuted}>{group.eventName}</Text>}
+            <Text size="xl" weight="bold" display>{group.name}</Text>
           </View>
+          <Pressable
+            onPress={toggleSharing}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: shareLocation }}
+            accessibilityLabel={shareLocation ? t('pauseSharing') : t('resumeSharing')}
+            testID="share-toggle"
+          >
+            <Badge label={shareLocation ? t('live') : t('paused')} variant={shareLocation ? 'success' : 'warning'} />
+          </Pressable>
+          <IconButton icon="people-outline" label={t('groupAndInvite')} onPress={() => router.push('/group')} testID="group-button" />
         </View>
-      )}
 
-      {Platform.OS === 'web' && myPosition !== null && (
-        <View style={styles.switch} accessibilityRole="tablist">
-          {(['radar', 'map'] as const).map((view) => (
-            <Pressable
-              key={view}
-              onPress={() => update({ mapView: view })}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: mapView === view }}
-              style={[styles.switchItem, mapView === view && styles.switchActive]}
-              testID={`view-${view}`}
-            >
-              <Icon name={view === 'radar' ? 'radio-outline' : 'map-outline'} size={16} color={mapView === view ? colors.onAccent : colors.textMuted} />
-              <Text size="sm" weight="medium" color={mapView === view ? colors.onAccent : colors.textMuted}>
-                {view === 'radar' ? t('radar') : t('map')}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
-
-      <View style={styles.radar}>
-        {myPosition !== null ? (
-          mapView === 'map' ? (
-            <LiveMap me={myPosition} members={friends} places={places} onSelectMember={openFriend} />
-          ) : (
-            <Radar me={myPosition} members={friends} places={places} onSelectMember={openFriend} />
-          )
-        ) : !shareLocation ? (
-          <EmptyState
-            title={t('pausedTitle')}
-            description={t('pausedText')}
-            action={<StyledButton label={t('shareLocation')} icon="navigate" onPress={toggleSharing} testID="resume-sharing" />}
-          />
-        ) : permission === 'denied' ? (
-          <EmptyState
-            title={t('deniedTitle')}
-            description={t('deniedText')}
-            action={
-              Platform.OS !== 'web' ? (
-                <StyledButton label={t('openPhoneSettings')} icon="settings-outline" variant="secondary" onPress={openPhoneSettings} />
-              ) : undefined
-            }
-          />
-        ) : (
-          <View style={styles.finding}>
-            <Spinner size="large" />
-            <Text color={colors.textMuted}>{t('findingYou')}</Text>
+        {demoNotice !== null && (
+          <View style={styles.notice}>
+            <Icon name="information-circle-outline" size={18} color={colors.warning} />
+            <View style={{ flex: 1 }}>
+              <Text size="sm" color={colors.warning}>{demoNotice}</Text>
+            </View>
           </View>
         )}
-      </View>
 
-      <View style={styles.sheet}>
-        <View style={styles.sheetHeader}>
-          <Text size="lg" weight="bold" display>{t('friends')}</Text>
-          <Text size="sm" color={colors.textMuted}>{t('liveOf', { live, total: friends.length })}</Text>
-        </View>
-        <ScrollView style={styles.list}>
-          {friends.map((member) => (
-            <FriendRow
-              key={member.id}
-              member={member}
-              me={myPosition}
-              places={places}
-              onPress={() => openFriend(member)}
+        {Platform.OS === 'web' && myPosition !== null && (
+          <View style={styles.switch} accessibilityRole="tablist">
+            {(['radar', 'map'] as const).map((view) => (
+              <Pressable
+                key={view}
+                onPress={() => update({ mapView: view })}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: mapView === view }}
+                style={[styles.switchItem, mapView === view && styles.switchActive]}
+                testID={`view-${view}`}
+              >
+                <Icon name={view === 'radar' ? 'radio-outline' : 'map-outline'} size={16} color={mapView === view ? colors.onAccent : colors.textMuted} />
+                <Text size="sm" weight="medium" color={mapView === view ? colors.onAccent : colors.textMuted}>
+                  {view === 'radar' ? t('radar') : t('map')}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        <View style={styles.radar}>
+          {myPosition !== null ? (
+            mapView === 'map' ? (
+              <LiveMap me={myPosition} members={friends} places={places} onSelectMember={openFriend} />
+            ) : (
+              <Radar me={myPosition} members={friends} places={places} onSelectMember={openFriend} />
+            )
+          ) : !shareLocation ? (
+            <EmptyState
+              title={t('pausedTitle')}
+              description={t('pausedText')}
+              action={<StyledButton label={t('shareLocation')} icon="navigate" onPress={toggleSharing} testID="resume-sharing" />}
             />
-          ))}
-        </ScrollView>
-      </View>
+          ) : permission === 'denied' ? (
+            <EmptyState
+              title={t('deniedTitle')}
+              description={t('deniedText')}
+              action={
+                Platform.OS !== 'web' ? (
+                  <StyledButton label={t('openPhoneSettings')} icon="settings-outline" variant="secondary" onPress={openPhoneSettings} />
+                ) : undefined
+              }
+            />
+          ) : (
+            <View style={styles.finding}>
+              <Spinner size="large" />
+              <Text color={colors.textMuted}>{t('findingYou')}</Text>
+            </View>
+          )}
+        </View>
+
+        <View style={styles.sheet}>
+          <View style={styles.sheetHeader}>
+            <Text size="lg" weight="bold" display>{t('friends')}</Text>
+            <Text size="sm" color={colors.textMuted}>{t('liveOf', { live, total: friends.length })}</Text>
+          </View>
+          {myMemberId !== null && (
+            <MeRow
+              name={me?.name ?? user?.name ?? ''}
+              color={me?.color ?? colors.accent}
+              note={me?.location?.note ?? ''}
+              canEdit={canEditNote}
+              onSave={saveNote}
+            />
+          )}
+          <ScrollView style={styles.list}>
+            {friends.map((member) => (
+              <FriendRow
+                key={member.id}
+                member={member}
+                me={myPosition}
+                places={places}
+                onPress={() => openFriend(member)}
+              />
+            ))}
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
     </Screen>
   );
 }

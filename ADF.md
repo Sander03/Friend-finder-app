@@ -58,11 +58,19 @@ Elke feature heeft een id, een status en acceptatiecriteria (AC). De test-agent 
 - AC1: In Instellingen pas je je naam aan. Die naam zien je vrienden in alle groepen.
 - AC2: Een lege naam geeft een foutmelding.
 
+### F7 Jezelf zien en zeggen waar je bent — klaar
+
+- AC1: Op de kaart staat bovenaan de vriendenlijst een rij "Jij" met je eigen beschrijving.
+- AC2: Tik op die rij om een korte beschrijving te schrijven (max. 120 tekens), bv. "Bij de gele vlag". Opslaan deelt ze met je groep.
+- AC3: Je vrienden zien je beschrijving bij "Bericht van ..." als ze jou zoeken.
+- AC4: Deel je je locatie niet, dan kan je geen beschrijving toevoegen en zegt de rij dat je eerst je locatie moet delen.
+- AC5: Pauzeer je het delen, dan wordt ook je beschrijving gewist.
+
 ### Volgende features (nog niet gebouwd)
 
-- F7 Pushmeldingen als een vriend vraagt om te flashen.
-- F8 Foto-pin "Ik sta hier" met de camera.
-- F9 Biometrisch aanmelden.
+- F8 Pushmeldingen als een vriend vraagt om te flashen.
+- F9 Foto-pin "Ik sta hier" met de camera.
+- F10 Biometrisch aanmelden.
 
 ## 3. Schermen
 

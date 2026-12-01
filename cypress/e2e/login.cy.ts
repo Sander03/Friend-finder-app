@@ -40,6 +40,7 @@ describe('Login screen', () => {
       cy.get('[data-testid="group-BENDE1"]').click();
       cy.location('pathname').should('eq', '/map');
       cy.contains('Vrienden').should('be.visible');
+      cy.get('[data-testid="me-row"]').should('be.visible');
       cy.get('[data-testid="friend-Lotte"]').click();
       cy.location('pathname').should('eq', '/friend');
       cy.get('[data-testid="distance"]').should('be.visible');

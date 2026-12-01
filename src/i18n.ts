@@ -165,6 +165,14 @@ const nl = {
   towardsPlace: 'Richting {place}',
   notSharing: 'Deelt geen locatie',
   seen: 'Gezien {time}',
+
+  whereAreYou: 'Waar ben je?',
+  addNote: 'Tik om te zeggen waar je bent',
+  notePlaceholder: 'bv. Bij de gele vlag, links van het podium',
+  noteNeedsSharing: 'Deel je locatie om te zeggen waar je bent',
+  editNote: 'Beschrijving aanpassen',
+  cancel: 'Annuleren',
+  noteSaveFailed: 'Opslaan mislukt. Probeer opnieuw.',
 };
 
 export type TranslationKey = keyof typeof nl;
@@ -334,6 +342,14 @@ const en: Record<TranslationKey, string> = {
   towardsPlace: 'Towards {place}',
   notSharing: 'Not sharing a location',
   seen: 'Seen {time}',
+
+  whereAreYou: 'Where are you?',
+  addNote: 'Tap to say where you are',
+  notePlaceholder: 'e.g. By the yellow flag, left of the stage',
+  noteNeedsSharing: 'Share your location to say where you are',
+  editNote: 'Edit description',
+  cancel: 'Cancel',
+  noteSaveFailed: 'Saving failed. Please try again.',
 };
 
 const dictionaries: Record<Language, Record<TranslationKey, string>> = { nl, en };

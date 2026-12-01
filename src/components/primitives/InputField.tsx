@@ -13,6 +13,7 @@ interface InputFieldProps {
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   keyboardType?: 'default' | 'email-address';
   onSubmitEditing?: () => void;
+  maxLength?: number;
 }
 
 export function InputField({
@@ -26,6 +27,7 @@ export function InputField({
   autoCapitalize = 'none',
   keyboardType = 'default',
   onSubmitEditing,
+  maxLength,
 }: InputFieldProps) {
   return (
     <View style={styles.container}>
@@ -41,6 +43,7 @@ export function InputField({
         autoCapitalize={autoCapitalize}
         keyboardType={keyboardType}
         onSubmitEditing={onSubmitEditing}
+        maxLength={maxLength}
         accessibilityLabel={label}
       />
       {error !== undefined && <Text size="sm" color={colors.danger}>{error}</Text>}
