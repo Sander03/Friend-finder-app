@@ -1,5 +1,5 @@
 import { View, StyleSheet } from 'react-native';
-import { colors } from '../../theme';
+import { colors, themed } from '../../theme';
 import { Text } from './Text';
 
 interface BadgeProps {
@@ -7,22 +7,18 @@ interface BadgeProps {
   variant?: 'default' | 'success' | 'warning' | 'error';
 }
 
-const textColors = {
-  default: colors.text,
-  success: colors.accent,
-  warning: colors.warning,
-  error: colors.danger,
-};
+const textColor = (variant: NonNullable<BadgeProps['variant']>) =>
+  ({ default: colors.text, success: colors.accentText, warning: colors.warning, error: colors.danger })[variant];
 
 export function Badge({ label, variant = 'default' }: BadgeProps) {
   return (
     <View style={[styles.base, styles[variant]]}>
-      <Text size="sm" weight="medium" color={textColors[variant]}>{label}</Text>
+      <Text size="sm" weight="medium" color={textColor(variant)}>{label}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   base: {
     alignSelf: 'flex-start',
     paddingHorizontal: 10,
@@ -30,7 +26,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   default: { backgroundColor: colors.surfaceRaised },
-  success: { backgroundColor: '#1F2A10' },
-  warning: { backgroundColor: '#2A2210' },
-  error: { backgroundColor: '#2A1712' },
-});
+  success: { backgroundColor: colors.successSoft },
+  warning: { backgroundColor: colors.warningSoft },
+  error: { backgroundColor: colors.dangerSoft },
+}));

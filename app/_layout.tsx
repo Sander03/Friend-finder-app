@@ -3,9 +3,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GroupProvider } from '../src/state/GroupContext';
-import { SettingsProvider } from '../src/state/SettingsContext';
+import { SettingsProvider, useTheme } from '../src/state/SettingsContext';
 import { useAuthStore } from '../src/state/useAuthStore';
-import { colors } from '../src/theme';
 
 export default function RootLayout() {
   const init = useAuthStore((s) => s.init);
@@ -13,13 +12,22 @@ export default function RootLayout() {
   useEffect(() => init(), [init]);
 
   return (
-    <SafeAreaProvider style={{ backgroundColor: colors.background }}>
+    <SafeAreaProvider>
       <SettingsProvider>
         <GroupProvider>
-          <StatusBar style="light" />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+          <ThemedStack />
         </GroupProvider>
       </SettingsProvider>
     </SafeAreaProvider>
+  );
+}
+
+function ThemedStack() {
+  const { scheme, colors } = useTheme();
+  return (
+    <>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+    </>
   );
 }

@@ -1,5 +1,5 @@
 import { View, Pressable, StyleSheet } from 'react-native';
-import { colors, radius } from '../../theme';
+import { colors, radius, themed } from '../../theme';
 
 interface CardProps {
   children: React.ReactNode;
@@ -26,7 +26,7 @@ export function Card({ children, onPress, accessibilityLabel, testID }: CardProp
   return <View style={styles.base} testID={testID}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   base: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
@@ -34,4 +34,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
   },
   pressed: { backgroundColor: colors.surfaceRaised },
-});
+}));

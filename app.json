@@ -5,16 +5,22 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "waarbenje",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "be.ucll.waarbenje"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0E0F13"
-      }
+      },
+      "package": "be.ucll.waarbenje",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -28,7 +34,14 @@
     "plugins": [
       "expo-router",
       "expo-asset",
-      "expo-font"
+      "expo-font",
+      "expo-localization",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Waarbenje toont je locatie aan de vrienden in je groep, zodat jullie elkaar terugvinden."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

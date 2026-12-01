@@ -1,6 +1,6 @@
 import { ScrollView, View, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, spacing } from '../../theme';
+import { colors, spacing, themed } from '../../theme';
 
 interface ScreenProps {
   children: React.ReactNode;
@@ -22,7 +22,7 @@ export function Screen({ children, padding = 'md', scrollable = true }: ScreenPr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   scroll: { flex: 1 },
   container: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center' },
@@ -31,4 +31,4 @@ const styles = StyleSheet.create({
   sm: { padding: spacing.sm },
   md: { padding: spacing.md },
   lg: { padding: spacing.lg },
-});
+}));

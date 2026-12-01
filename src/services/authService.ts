@@ -41,3 +41,11 @@ export function onAuthChange(callback: (user: User | null) => void): () => void 
   });
   return () => data.subscription.unsubscribe();
 }
+
+export async function updateName(name: string): Promise<void> {
+  const clean = name.trim().slice(0, 30);
+  const { error } = await supabase.auth.updateUser({ data: { display_name: clean } });
+  if (error !== null) throw new Error(error.message);
+  const profile = await supabase.rpc('update_display_name', { p_name: clean });
+  if (profile.error !== null) throw new Error(profile.error.message);
+}

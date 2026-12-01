@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
-import { colors } from '../theme';
+import { colors, themed } from '../theme';
 import { Icon } from './primitives/Icon';
 
 interface IconButtonProps {
@@ -30,7 +30,7 @@ export function goBack(fallback: '/' | '/map' = '/') {
   else router.replace(fallback);
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   button: {
     width: 44,
     height: 44,
@@ -40,4 +40,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: { backgroundColor: colors.border },
-});
+}));

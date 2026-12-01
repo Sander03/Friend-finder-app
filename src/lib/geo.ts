@@ -1,3 +1,5 @@
+import { getLanguage, t, type TranslationKey } from '../i18n';
+
 export interface LatLng {
   lat: number;
   lng: number;
@@ -23,15 +25,16 @@ export function bearingDegrees(a: LatLng, b: LatLng): number {
   return (toDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
-const DIRECTIONS = ['noorden', 'noordoosten', 'oosten', 'zuidoosten', 'zuiden', 'zuidwesten', 'westen', 'noordwesten'];
+const DIRECTIONS: TranslationKey[] = ['north', 'northEast', 'east', 'southEast', 'south', 'southWest', 'west', 'northWest'];
 
 export function compassWord(bearing: number): string {
-  return DIRECTIONS[Math.round(bearing / 45) % 8];
+  return t(DIRECTIONS[Math.round(bearing / 45) % 8]);
 }
 
 export function formatDistance(meters: number): string {
   if (meters < 1000) return `${Math.round(meters / 5) * 5 || 1} m`;
-  return `${(meters / 1000).toFixed(1).replace('.', ',')} km`;
+  const km = (meters / 1000).toFixed(1);
+  return `${getLanguage() === 'nl' ? km.replace('.', ',') : km} km`;
 }
 
 export function offsetMeters(a: LatLng, b: LatLng): { east: number; north: number } {
@@ -51,11 +54,11 @@ export function nearest<T extends LatLng>(point: LatLng, items: T[]): { item: T;
 
 export function timeAgo(iso: string, now: number = Date.now()): string {
   const minutes = Math.floor((now - new Date(iso).getTime()) / 60_000);
-  if (minutes < 1) return 'nu';
-  if (minutes < 60) return `${minutes} min geleden`;
+  if (minutes < 1) return t('justNow');
+  if (minutes < 60) return t('minutesAgo', { n: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} u geleden`;
-  return 'meer dan een dag geleden';
+  if (hours < 24) return t('hoursAgo', { n: hours });
+  return t('overADayAgo');
 }
 
 export function isStale(iso: string, now: number = Date.now()): boolean {
@@ -64,12 +67,12 @@ export function isStale(iso: string, now: number = Date.now()): boolean {
 
 export function timeLeft(iso: string, now: number = Date.now()): string {
   const minutes = Math.floor((new Date(iso).getTime() - now) / 60_000);
-  if (minutes <= 0) return 'verlopen';
-  if (minutes < 60) return `nog ${minutes} min`;
+  if (minutes <= 0) return t('expired');
+  if (minutes < 60) return t('minutesLeft', { n: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 48) return `nog ${hours} u`;
+  if (hours < 48) return t('hoursLeft', { n: hours });
   const days = Math.floor(hours / 24);
-  return days < 60 ? `nog ${days} dagen` : `nog ${Math.floor(days / 30)} maanden`;
+  return days < 60 ? t('daysLeft', { n: days }) : t('monthsLeft', { n: Math.floor(days / 30) });
 }
 
 export function isExpired(iso: string, now: number = Date.now()): boolean {

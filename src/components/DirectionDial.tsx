@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Text as SvgText } from 'react-native-svg';
+import { t } from '../i18n';
 import { colors } from '../theme';
 
 interface DirectionDialProps {
@@ -12,7 +13,7 @@ export function DirectionDial({ bearing, color, size = 280 }: DirectionDialProps
   const c = size / 2;
   const r = c - 4;
   return (
-    <View style={styles.wrap} accessibilityRole="image" accessibilityLabel={`Pijl naar ${Math.round(bearing)} graden`}>
+    <View style={styles.wrap} accessibilityRole="image" accessibilityLabel={t('arrowA11y', { degrees: Math.round(bearing) })}>
       <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <Circle cx={c} cy={c} r={r} fill={colors.surface} stroke={colors.borderStrong} strokeWidth={1} />
         <Circle cx={c} cy={c} r={r * 0.7} fill="none" stroke={colors.border} strokeWidth={1} />

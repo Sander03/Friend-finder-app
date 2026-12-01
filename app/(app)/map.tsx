@@ -11,16 +11,18 @@ import { Spinner } from '../../src/components/primitives/Spinner';
 import { Text } from '../../src/components/primitives/Text';
 import { Radar } from '../../src/components/Radar';
 import { StyledButton } from '../../src/components/StyledButton';
-import { useGroupUpdates } from '../../src/hooks/useGroupUpdates';
+import { useLocationSharing } from '../../src/hooks/useLocationSharing';
+import { openPhoneSettings } from '../../src/lib/location';
 import { useGroups } from '../../src/state/GroupContext';
-import { useSettings } from '../../src/state/SettingsContext';
-import { colors, radius } from '../../src/theme';
+import { useSettings, useT } from '../../src/state/SettingsContext';
+import { colors, radius, themed } from '../../src/theme';
 import type { Member } from '../../src/types/Group';
 
 export default function MapScreen() {
+  const t = useT();
   const { group, members, places, myMemberId, myPosition, status, error } = useGroups();
-  const { mapView, update } = useSettings();
-  useGroupUpdates();
+  const { mapView, shareLocation, update } = useSettings();
+  const permission = useLocationSharing(shareLocation);
 
   if (status === 'loading' || status === 'idle') {
     return (
@@ -33,7 +35,7 @@ export default function MapScreen() {
   if (status === 'error') {
     return (
       <Screen>
-        <EmptyState title="Kan de groep niet laden" description={error ?? undefined} />
+        <EmptyState title={t('groupLoadError')} description={error ?? undefined} />
       </Screen>
     );
   }
@@ -42,9 +44,9 @@ export default function MapScreen() {
     return (
       <Screen>
         <EmptyState
-          title="Nog geen groep"
-          description="Maak een groep, of doe mee met de code van je vrienden. Werkt overal: in het park, op het strand of op een festival."
-          action={<StyledButton label="Groep maken of meedoen" onPress={() => router.replace('/new')} />}
+          title={t('noGroup')}
+          description={t('noGroupMapText')}
+          action={<StyledButton label={t('makeOrJoin')} onPress={() => router.replace('/new')} />}
         />
       </Screen>
     );
@@ -53,20 +55,47 @@ export default function MapScreen() {
   const friends = members.filter((m) => m.id !== myMemberId);
   const live = friends.filter((m) => m.location !== null).length;
   const openFriend = (member: Member) => router.push({ pathname: '/friend', params: { id: member.id } });
+  const toggleSharing = () => update({ shareLocation: !shareLocation });
+
+  const demoNotice =
+    myPosition?.isDemo !== true
+      ? null
+      : !shareLocation
+        ? t('demoPaused')
+        : permission === 'denied'
+          ? t('demoDenied')
+          : t('demoFar');
 
   return (
     <Screen padding="none" scrollable={false}>
       <View style={styles.header}>
-        <IconButton icon="home-outline" label="Naar de startpagina" onPress={() => goBack('/')} testID="home-button" />
+        <IconButton icon="home-outline" label={t('toHome')} onPress={() => goBack('/')} testID="home-button" />
         <View style={{ flex: 1 }}>
           {group.eventName !== '' && <Text size="sm" color={colors.textMuted}>{group.eventName}</Text>}
           <Text size="xl" weight="bold" display>{group.name}</Text>
         </View>
-        <Badge label="Demo" variant="warning" />
-        <IconButton icon="people-outline" label="Groep en uitnodigen" onPress={() => router.push('/group')} testID="group-button" />
+        <Pressable
+          onPress={toggleSharing}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: shareLocation }}
+          accessibilityLabel={shareLocation ? t('pauseSharing') : t('resumeSharing')}
+          testID="share-toggle"
+        >
+          <Badge label={shareLocation ? t('live') : t('paused')} variant={shareLocation ? 'success' : 'warning'} />
+        </Pressable>
+        <IconButton icon="people-outline" label={t('groupAndInvite')} onPress={() => router.push('/group')} testID="group-button" />
       </View>
 
-      {Platform.OS === 'web' && (
+      {demoNotice !== null && (
+        <View style={styles.notice}>
+          <Icon name="information-circle-outline" size={18} color={colors.warning} />
+          <View style={{ flex: 1 }}>
+            <Text size="sm" color={colors.warning}>{demoNotice}</Text>
+          </View>
+        </View>
+      )}
+
+      {Platform.OS === 'web' && myPosition !== null && (
         <View style={styles.switch} accessibilityRole="tablist">
           {(['radar', 'map'] as const).map((view) => (
             <Pressable
@@ -79,7 +108,7 @@ export default function MapScreen() {
             >
               <Icon name={view === 'radar' ? 'radio-outline' : 'map-outline'} size={16} color={mapView === view ? colors.onAccent : colors.textMuted} />
               <Text size="sm" weight="medium" color={mapView === view ? colors.onAccent : colors.textMuted}>
-                {view === 'radar' ? 'Radar' : 'Kaart'}
+                {view === 'radar' ? t('radar') : t('map')}
               </Text>
             </Pressable>
           ))}
@@ -93,18 +122,34 @@ export default function MapScreen() {
           ) : (
             <Radar me={myPosition} members={friends} places={places} onSelectMember={openFriend} />
           )
-        ) : (
+        ) : !shareLocation ? (
           <EmptyState
-            title="Kaart nog niet beschikbaar"
-            description="Probeer de kaart in de demo-groep De Bende (code BENDE1)."
+            title={t('pausedTitle')}
+            description={t('pausedText')}
+            action={<StyledButton label={t('shareLocation')} icon="navigate" onPress={toggleSharing} testID="resume-sharing" />}
           />
+        ) : permission === 'denied' ? (
+          <EmptyState
+            title={t('deniedTitle')}
+            description={t('deniedText')}
+            action={
+              Platform.OS !== 'web' ? (
+                <StyledButton label={t('openPhoneSettings')} icon="settings-outline" variant="secondary" onPress={openPhoneSettings} />
+              ) : undefined
+            }
+          />
+        ) : (
+          <View style={styles.finding}>
+            <Spinner size="large" />
+            <Text color={colors.textMuted}>{t('findingYou')}</Text>
+          </View>
         )}
       </View>
 
       <View style={styles.sheet}>
         <View style={styles.sheetHeader}>
-          <Text size="lg" weight="bold" display>Vrienden</Text>
-          <Text size="sm" color={colors.textMuted}>{live} van {friends.length} live</Text>
+          <Text size="lg" weight="bold" display>{t('friends')}</Text>
+          <Text size="sm" color={colors.textMuted}>{t('liveOf', { live, total: friends.length })}</Text>
         </View>
         <ScrollView style={styles.list}>
           {friends.map((member) => (
@@ -122,7 +167,7 @@ export default function MapScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   header: {
     flexDirection: 'row',
@@ -138,6 +183,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
+  notice: { flexDirection: 'row', gap: 8, marginHorizontal: 20, marginBottom: 4, alignItems: 'flex-start' },
   switch: {
     flexDirection: 'row',
     alignSelf: 'center',
@@ -152,6 +198,7 @@ const styles = StyleSheet.create({
   switchItem: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 14, borderRadius: radius.pill },
   switchActive: { backgroundColor: colors.accent },
   radar: { flex: 1, minHeight: 280, padding: 8, alignItems: 'center', justifyContent: 'center' },
+  finding: { alignItems: 'center', gap: 12 },
   sheet: {
     maxHeight: '40%',
     paddingHorizontal: 16,
@@ -166,4 +213,4 @@ const styles = StyleSheet.create({
   },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 4 },
   list: { flexGrow: 0, borderRadius: radius.sm },
-});
+}));

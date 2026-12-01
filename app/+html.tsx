@@ -1,4 +1,4 @@
-import { ScrollViewStyleReset } from 'expo-router/html';
+import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 
 const registerServiceWorker =
@@ -8,8 +8,9 @@ const removeServiceWorker =
   "if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(function (regs) { if (regs.length === 0) return; Promise.all(regs.map(function (r) { return r.unregister(); })).then(function () { return caches.keys(); }).then(function (keys) { return Promise.all(keys.map(function (k) { return caches.delete(k); })); }).then(function () { location.reload(); }); }); }";
 
 export default function Root({ children }: PropsWithChildren) {
+  const { htmlAttributes, bodyAttributes, headNodes, bodyNodes } = useServerDocumentContext();
   return (
-    <html lang="nl">
+    <html lang="nl" {...htmlAttributes}>
       <head>
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
@@ -31,10 +32,14 @@ export default function Root({ children }: PropsWithChildren) {
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap"
         />
         <ScrollViewStyleReset />
-        <style dangerouslySetInnerHTML={{ __html: 'html, body { background-color: #0E0F13; }' }} />
+        <style dangerouslySetInnerHTML={{ __html: 'html, body { background-color: #0E0F13; } @media (prefers-color-scheme: light) { html, body { background-color: #F5F6F8; } }' }} />
         <script dangerouslySetInnerHTML={{ __html: process.env.NODE_ENV === 'production' ? registerServiceWorker : removeServiceWorker }} />
+        {headNodes}
       </head>
-      <body>{children}</body>
+      <body {...bodyAttributes}>
+        {children}
+        {bodyNodes}
+      </body>
     </html>
   );
 }

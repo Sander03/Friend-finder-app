@@ -12,10 +12,13 @@ import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
 import { StyledButton } from '../../src/components/StyledButton';
 import { useAuthStore } from '../../src/state/useAuthStore';
+import { locale } from '../../src/i18n';
 import { useGroups } from '../../src/state/GroupContext';
+import { useT } from '../../src/state/SettingsContext';
 import { colors } from '../../src/theme';
 
 export default function GroupScreen() {
+  const t = useT();
   const user = useAuthStore((s) => s.user);
   const { group, members, leave } = useGroups();
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -25,11 +28,11 @@ export default function GroupScreen() {
   if (group === null) {
     return (
       <Screen>
-        <IconButton icon="chevron-back" label="Terug" onPress={() => goBack('/')} />
+        <IconButton icon="chevron-back" label={t('back')} onPress={() => goBack('/')} />
         <EmptyState
-          title="Geen actieve groep"
-          description="Maak een groep of doe mee met de code van je vrienden."
-          action={<StyledButton label="Groep toevoegen" onPress={() => router.replace('/new')} />}
+          title={t('noActiveGroup')}
+          description={t('noActiveGroupText')}
+          action={<StyledButton label={t('addGroup')} onPress={() => router.replace('/new')} />}
         />
       </Screen>
     );
@@ -47,13 +50,13 @@ export default function GroupScreen() {
       await leave(user.id);
       router.replace('/');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Groep verlaten mislukt');
+      setError(e instanceof Error ? e.message : t('leaveFailed'));
       setLeaving(false);
     }
   };
 
   const endDate = new Date(group.endsAt);
-  const endsAt = endDate.toLocaleString('nl-BE', {
+  const endsAt = endDate.toLocaleString(locale(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -66,7 +69,7 @@ export default function GroupScreen() {
     <Screen padding="md">
       <Stack gap="lg">
         <View style={styles.top}>
-          <IconButton icon="chevron-back" label="Terug" onPress={() => goBack('/map')} testID="back-button" />
+          <IconButton icon="chevron-back" label={t('back')} onPress={() => goBack('/map')} testID="back-button" />
           <View style={{ flex: 1 }}>
             {group.eventName !== '' && <Text size="sm" color={colors.textMuted}>{group.eventName}</Text>}
             <Text size="xl" weight="bold" display>{group.name}</Text>
@@ -75,10 +78,10 @@ export default function GroupScreen() {
 
         <Card>
           <Stack padding="lg" gap="sm" align="center">
-            <Text size="sm" color={colors.textMuted}>Groepscode</Text>
+            <Text size="sm" color={colors.textMuted}>{t('groupCode')}</Text>
             <Text size="xxl" weight="bold" display testID="join-code">{group.joinCode}</Text>
             <Text size="sm" color={colors.textMuted} align="center">
-              Vrienden vullen deze code in via "Code invoeren" op hun startpagina.
+              {t('groupCodeHelp')}
             </Text>
           </Stack>
         </Card>
@@ -86,24 +89,24 @@ export default function GroupScreen() {
         <Card>
           <Row gap="md" align="flex-start">
             <View style={{ paddingTop: 16, paddingLeft: 16 }}>
-              <Icon name="shield-checkmark-outline" size={22} color={colors.accent} />
+              <Icon name="shield-checkmark-outline" size={22} color={colors.accentText} />
             </View>
             <Stack gap="sm" padding="md" flex={1}>
-              <Text weight="medium">Groep stopt vanzelf</Text>
+              <Text weight="medium">{t('stopsByItself')}</Text>
               <Text size="sm" color={colors.textMuted}>
-                Alleen zichtbaar voor de leden van deze groep, tot {endsAt}.
+                {t('visibleUntil', { date: endsAt })}
               </Text>
             </Stack>
           </Row>
         </Card>
 
         <Stack gap="sm">
-          <Text size="sm" weight="medium" color="#C4C8D0">Leden ({members.length})</Text>
+          <Text size="sm" weight="medium" color={colors.label}>{t('membersCount', { n: members.length })}</Text>
           <Row gap="sm" wrap>
             {members.map((m) => (
               <Stack key={m.id} align="center" gap="sm">
                 <Avatar name={m.name} color={m.color} />
-                <Text size="sm">{m.userId === user?.id ? 'Jij' : m.name}</Text>
+                <Text size="sm">{m.userId === user?.id ? t('you') : m.name}</Text>
               </Stack>
             ))}
           </Row>
@@ -112,12 +115,12 @@ export default function GroupScreen() {
         <Stack gap="sm">
           {confirmLeave && (
             <Text size="sm" color={colors.danger} align="center">
-              Zeker? Je hebt de code nodig om terug te komen.
+              {t('confirmLeave')}
             </Text>
           )}
           {error !== '' && <Text size="sm" color={colors.danger} align="center">{error}</Text>}
           <StyledButton
-            label={confirmLeave ? 'Ja, verlaat de groep' : 'Groep verlaten'}
+            label={confirmLeave ? t('yesLeave') : t('leaveGroup')}
             variant="ghost"
             icon="exit-outline"
             onPress={handleLeave}

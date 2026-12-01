@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { IconButton } from '../../src/components/IconButton';
 import { Avatar } from '../../src/components/primitives/Avatar';
 import { Badge } from '../../src/components/primitives/Badge';
@@ -12,12 +12,14 @@ import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
 import { StyledButton } from '../../src/components/StyledButton';
 import { isExpired, timeLeft } from '../../src/lib/geo';
+import { useT } from '../../src/state/SettingsContext';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { useGroups } from '../../src/state/GroupContext';
-import { colors, radius } from '../../src/theme';
+import { colors, radius, themed } from '../../src/theme';
 import type { GroupSummary } from '../../src/types/Group';
 
 export default function HomeScreen() {
+  const t = useT();
   const user = useAuthStore((s) => s.user);
   const { groups, group, members, myMemberId, status, error, select } = useGroups();
 
@@ -35,37 +37,37 @@ export default function HomeScreen() {
     <Screen padding="md">
       <Stack gap="lg">
         <View style={styles.top}>
-          <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel="Profiel en afmelden">
+          <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={t('profileA11y')}>
             <Avatar name={user?.name} />
           </Pressable>
           <View style={{ flex: 1 }}>
             <Text size="sm" color={colors.textMuted}>Waarbenje</Text>
-            <Text size="xl" weight="bold" display>Hoi {firstName}</Text>
+            <Text size="xl" weight="bold" display>{t('hi', { name: firstName })}</Text>
           </View>
-          <IconButton icon="settings-outline" label="Instellingen" onPress={() => router.push('/settings')} testID="settings-button" />
+          <IconButton icon="settings-outline" label={t('settings')} onPress={() => router.push('/settings')} testID="settings-button" />
         </View>
 
         {status === 'loading' || status === 'idle' ? (
           <View style={styles.loading}><Spinner size="large" /></View>
         ) : status === 'error' ? (
-          <EmptyState title="Kan je groepen niet laden" description={error ?? undefined} />
+          <EmptyState title={t('groupsLoadError')} description={error ?? undefined} />
         ) : group === null ? (
           <Card>
             <Stack padding="lg" gap="md" align="center">
               <View style={styles.bigIcon}>
                 <Icon name="people" size={30} color={colors.onAccent} />
               </View>
-              <Text size="lg" weight="bold" display align="center">Nog geen groep</Text>
+              <Text size="lg" weight="bold" display align="center">{t('noGroup')}</Text>
               <Text color={colors.textMuted} align="center">
-                Maak een groep voor je dag aan het strand, in het park of op een festival, of doe mee met de code van je vrienden.
+                {t('noGroupText')}
               </Text>
-              <StyledButton label="Groep maken of meedoen" icon="add" onPress={() => router.push('/new')} testID="empty-new-group" />
+              <StyledButton label={t('makeOrJoin')} icon="add" onPress={() => router.push('/new')} testID="empty-new-group" />
             </Stack>
           </Card>
         ) : (
           <View style={styles.hero} testID="active-group">
             <View style={styles.heroTop}>
-              <Text size="sm" weight="medium" color={colors.onAccent}>Actieve groep</Text>
+              <Text size="sm" weight="medium" color={colors.onAccent}>{t('activeGroup')}</Text>
               <Text size="sm" weight="medium" color={colors.onAccent}>{timeLeft(group.endsAt)}</Text>
             </View>
             <Text size="xxl" weight="bold" display color={colors.onAccent}>{group.name}</Text>
@@ -83,7 +85,7 @@ export default function HomeScreen() {
               ))}
               <View style={{ marginLeft: friends.length > 0 ? 10 : 0 }}>
                 <Text size="sm" weight="medium" color={colors.onAccent}>
-                  {friends.length === 0 ? 'Nog niemand anders: deel de code' : `${live} van ${friends.length} vrienden live`}
+                  {friends.length === 0 ? t('nobodyYet') : t('friendsLive', { live, total: friends.length })}
                 </Text>
               </View>
             </View>
@@ -94,17 +96,17 @@ export default function HomeScreen() {
               testID="open-map"
             >
               <Icon name="navigate" size={18} color={colors.accent} />
-              <Text weight="bold" color={colors.accent}>Open de kaart</Text>
+              <Text weight="bold" color={colors.accent}>{t('openMap')}</Text>
             </Pressable>
           </View>
         )}
 
         <View style={styles.actions}>
-          <QuickAction icon="add-circle-outline" label="Nieuwe groep" onPress={() => router.push('/new')} testID="new-group" />
-          <QuickAction icon="keypad-outline" label="Code invoeren" onPress={() => router.push({ pathname: '/new', params: { mode: 'join' } })} testID="join-group" />
+          <QuickAction icon="add-circle-outline" label={t('newGroup')} onPress={() => router.push('/new')} testID="new-group" />
+          <QuickAction icon="keypad-outline" label={t('enterCode')} onPress={() => router.push({ pathname: '/new', params: { mode: 'join' } })} testID="join-group" />
           <QuickAction
             icon="share-social-outline"
-            label="Uitnodigen"
+            label={t('invite')}
             onPress={() => router.push(group !== null ? '/group' : '/new')}
             testID="invite"
           />
@@ -113,7 +115,7 @@ export default function HomeScreen() {
         {groups.length > 0 && (
           <Stack gap="sm">
             <View style={styles.sectionTitle}>
-              <Text size="lg" weight="bold" display>Jouw groepen</Text>
+              <Text size="lg" weight="bold" display>{t('yourGroups')}</Text>
               <Text size="sm" color={colors.textMuted}>{groups.length}</Text>
             </View>
             <Card>
@@ -132,12 +134,11 @@ export default function HomeScreen() {
 
         <Card>
           <View style={styles.tip}>
-            <Icon name="shield-checkmark-outline" size={22} color={colors.accent} />
+            <Icon name="shield-checkmark-outline" size={22} color={colors.accentText} />
             <View style={{ flex: 1, gap: 4 }}>
-              <Text weight="medium">Jij beslist wie je ziet</Text>
+              <Text weight="medium">{t('tipTitle')}</Text>
               <Text size="sm" color={colors.textMuted}>
-                Een groep is alleen zichtbaar voor de leden en stopt vanzelf als ze verloopt.
-                {Platform.OS === 'web' ? ' Tip: zet Waarbenje op je beginscherm via "Toevoegen aan startscherm".' : ''}
+                {t('tipText')}
               </Text>
             </View>
           </View>
@@ -166,21 +167,22 @@ function QuickAction({
       testID={testID}
       style={({ pressed }) => [styles.action, pressed && { backgroundColor: colors.surfaceRaised }]}
     >
-      <Icon name={icon} size={24} color={colors.accent} />
+      <Icon name={icon} size={24} color={colors.accentText} />
       <Text size="sm" weight="medium" align="center">{label}</Text>
     </Pressable>
   );
 }
 
 function GroupRow({ group, active, last, onPress }: { group: GroupSummary; active: boolean; last: boolean; onPress: () => void }) {
+  const t = useT();
   const expired = isExpired(group.endsAt);
-  const details = [group.eventName, `${group.memberCount} ${group.memberCount === 1 ? 'lid' : 'leden'}`].filter((d) => d !== '');
+  const details = [group.eventName, group.memberCount === 1 ? t('oneMember') : t('members', { n: group.memberCount })].filter((d) => d !== '');
   return (
     <Pressable
       onPress={onPress}
       disabled={expired}
       accessibilityRole="button"
-      accessibilityLabel={`${group.name}, ${expired ? 'verlopen' : timeLeft(group.endsAt)}`}
+      accessibilityLabel={`${group.name}, ${expired ? t('expired') : timeLeft(group.endsAt)}`}
       testID={`group-${group.joinCode}`}
       style={({ pressed }) => [styles.row, !last && styles.rowBorder, expired && { opacity: 0.5 }, pressed && styles.rowPressed]}
     >
@@ -191,13 +193,13 @@ function GroupRow({ group, active, last, onPress }: { group: GroupSummary; activ
         <Text weight="medium" numberOfLines={1}>{group.name}</Text>
         <Text size="sm" color={colors.textMuted} numberOfLines={1}>{details.join(' · ')}</Text>
       </View>
-      {active ? <Badge label="Actief" variant="success" /> : <Text size="sm" color={colors.textMuted}>{timeLeft(group.endsAt)}</Text>}
-      {!expired && <Icon name="chevron-forward" size={18} color="#6B7180" />}
+      {active ? <Badge label={t('active')} variant="success" /> : <Text size="sm" color={colors.textMuted}>{timeLeft(group.endsAt)}</Text>}
+      {!expired && <Icon name="chevron-forward" size={18} color={colors.faint} />}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   loading: { paddingVertical: 48, alignItems: 'center' },
   bigIcon: {
@@ -247,4 +249,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tip: { flexDirection: 'row', gap: 12, padding: 16, alignItems: 'flex-start' },
-});
+}));

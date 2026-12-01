@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { distanceMeters, formatDistance, isStale, nearest, timeAgo, type LatLng } from '../lib/geo';
-import { colors } from '../theme';
+import { t } from '../i18n';
+import { colors, themed } from '../theme';
 import type { Member, Place } from '../types/Group';
 import { Avatar } from './primitives/Avatar';
 import { Icon } from './primitives/Icon';
@@ -16,7 +17,7 @@ interface FriendRowProps {
 export function placeLabel(point: LatLng, places: Place[]): string | null {
   const closest = nearest(point, places);
   if (closest === null || closest.meters > 500) return null;
-  return closest.meters < 40 ? `Bij ${closest.item.name}` : `Richting ${closest.item.name}`;
+  return closest.meters < 40 ? t('atPlace', { place: closest.item.name }) : t('towardsPlace', { place: closest.item.name });
 }
 
 export function FriendRow({ member, me, places, onPress }: FriendRowProps) {
@@ -24,7 +25,7 @@ export function FriendRow({ member, me, places, onPress }: FriendRowProps) {
   const stale = loc !== null && isStale(loc.updatedAt);
   const label = loc !== null ? placeLabel(loc, places) : null;
   const status =
-    loc === null ? 'Deelt geen locatie' : label !== null ? `${label} · ${timeAgo(loc.updatedAt)}` : `Gezien ${timeAgo(loc.updatedAt)}`;
+    loc === null ? t('notSharing') : label !== null ? `${label} · ${timeAgo(loc.updatedAt)}` : t('seen', { time: timeAgo(loc.updatedAt) });
   const distance = loc !== null && me !== null ? formatDistance(distanceMeters(me, loc)) : '–';
 
   return (
@@ -42,12 +43,12 @@ export function FriendRow({ member, me, places, onPress }: FriendRowProps) {
         <Text size="sm" color={colors.textMuted} numberOfLines={1}>{status}</Text>
       </View>
       <Text weight="bold" display>{distance}</Text>
-      <Icon name="chevron-forward" size={18} color="#6B7180" />
+      <Icon name="chevron-forward" size={18} color={colors.faint} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -61,4 +62,4 @@ const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0 },
   dim: { opacity: 0.6 },
   pressed: { backgroundColor: colors.surfaceRaised },
-});
+}));

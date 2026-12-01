@@ -8,10 +8,12 @@ import { Stack } from '../src/components/primitives/Stack';
 import { Text } from '../src/components/primitives/Text';
 import { StyledButton } from '../src/components/StyledButton';
 import { isSupabaseConfigured } from '../src/lib/supabase';
+import { useT } from '../src/state/SettingsContext';
 import { useAuthStore } from '../src/state/useAuthStore';
-import { colors } from '../src/theme';
+import { colors, themed } from '../src/theme';
 
 export default function LoginScreen() {
+  const t = useT();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -26,7 +28,7 @@ export default function LoginScreen() {
     setError('');
     setInfo('');
     if (email.trim() === '' || password === '' || (mode === 'signup' && name.trim() === '')) {
-      setError('Vul alle velden in.');
+      setError(t('fillAll'));
       return;
     }
     try {
@@ -36,22 +38,22 @@ export default function LoginScreen() {
       } else {
         const signedIn = await signUp(name, email, password);
         if (signedIn) router.replace('/');
-        else setInfo('Bevestig je e-mailadres via de link in je mailbox en meld je daarna aan.');
+        else setInfo(t('confirmEmail'));
       }
     } catch (e) {
       const message = e instanceof Error ? e.message : '';
       setError(
         message.includes('Invalid login')
-          ? 'E-mailadres of wachtwoord klopt niet.'
+          ? t('invalidLogin')
           : message.includes('Email not confirmed')
-            ? 'Bevestig eerst je e-mailadres via de link in je mailbox.'
+            ? t('notConfirmed')
             : message.includes('already registered')
-              ? 'Er bestaat al een account met dit e-mailadres. Meld je aan.'
+              ? t('alreadyRegistered')
               : message.includes('Password should be')
-                ? 'Kies een wachtwoord van minstens 6 tekens.'
+                ? t('weakPassword')
                 : message !== ''
             ? message
-            : 'Er ging iets mis. Probeer opnieuw.',
+            : t('genericError'),
       );
     }
   };
@@ -64,36 +66,36 @@ export default function LoginScreen() {
             <Icon name="location" size={30} color={colors.onAccent} />
           </View>
           <Text size="xxl" weight="bold" display>Waarbenje</Text>
-          <Text color={colors.textMuted}>Vind je vrienden terug, waar je ook bent: in het park, op het strand of op een festival.</Text>
+          <Text color={colors.textMuted}>{t('tagline')}</Text>
         </Stack>
 
         {!isSupabaseConfigured && (
           <Text size="sm" color={colors.warning}>
-            Supabase is nog niet ingesteld. Vul EXPO_PUBLIC_SUPABASE_URL en EXPO_PUBLIC_SUPABASE_ANON_KEY in (zie README).
+            {t('supabaseMissing')}
           </Text>
         )}
 
         <Stack gap="md">
           {mode === 'signup' && (
             <InputField
-              label="Je naam"
+              label={t('yourName')}
               value={name}
               onChangeText={setName}
-              placeholder="Zoals je vrienden je kennen"
+              placeholder={t('yourNamePlaceholder')}
               autoCapitalize="words"
               testID="name-input"
             />
           )}
           <InputField
-            label="E-mailadres"
+            label={t('email')}
             value={email}
             onChangeText={setEmail}
-            placeholder="jij@voorbeeld.be"
+            placeholder={t('emailPlaceholder')}
             keyboardType="email-address"
             testID="email-input"
           />
           <InputField
-            label="Wachtwoord"
+            label={t('password')}
             value={password}
             onChangeText={setPassword}
             secureTextEntry
@@ -101,18 +103,18 @@ export default function LoginScreen() {
             testID="password-input"
             error={error !== '' ? error : undefined}
           />
-          {info !== '' && <Text size="sm" color={colors.accent}>{info}</Text>}
+          {info !== '' && <Text size="sm" color={colors.accentText}>{info}</Text>}
         </Stack>
 
         <Stack gap="sm">
           <StyledButton
-            label={mode === 'login' ? 'Aanmelden' : 'Account maken'}
+            label={mode === 'login' ? t('login') : t('signup')}
             onPress={handleSubmit}
             isLoading={isLoading}
             testID="login-button"
           />
           <StyledButton
-            label={mode === 'login' ? 'Nog geen account? Registreer' : 'Ik heb al een account'}
+            label={mode === 'login' ? t('toSignup') : t('toLogin')}
             onPress={() => {
               setMode(mode === 'login' ? 'signup' : 'login');
               setError('');
@@ -127,7 +129,7 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   logo: {
     width: 56,
     height: 56,
@@ -137,4 +139,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 8,
   },
-});
+}));

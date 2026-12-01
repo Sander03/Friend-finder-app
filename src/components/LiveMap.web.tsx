@@ -3,7 +3,9 @@ import type * as Leaflet from 'leaflet';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { isStale } from '../lib/geo';
-import { colors } from '../theme';
+import { t } from '../i18n';
+import { useTheme } from '../state/SettingsContext';
+import { colors, themed, type ColorScheme } from '../theme';
 import type { LiveMapProps } from './LiveMap';
 import { Icon } from './primitives/Icon';
 import { Spinner } from './primitives/Spinner';
@@ -14,24 +16,31 @@ const escapeHtml = (text: string) =>
   text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
 
 export function LiveMap({ me, members, places, onSelectMember }: LiveMapProps) {
-  const container = useRef<View>(null);
+  const container = useRef<HTMLDivElement | null>(null);
   const leaflet = useRef<typeof Leaflet | null>(null);
   const map = useRef<Leaflet.Map | null>(null);
   const layer = useRef<Leaflet.LayerGroup | null>(null);
   const hasFitted = useRef(false);
   const [ready, setReady] = useState(false);
+  const { scheme } = useTheme();
+  const styleText = mapCss(scheme);
+
+  useEffect(() => {
+    let tag = document.getElementById('wbj-map-css');
+    if (tag === null) {
+      tag = document.createElement('style');
+      tag.id = 'wbj-map-css';
+      document.head.appendChild(tag);
+    }
+    tag.textContent = styleText;
+  }, [styleText]);
+
   const onSelect = useRef(onSelectMember);
   onSelect.current = onSelectMember;
 
   useEffect(() => {
     let cancelled = false;
     let resize: ResizeObserver | null = null;
-    if (document.getElementById('wbj-map-css') === null) {
-      const tag = document.createElement('style');
-      tag.id = 'wbj-map-css';
-      tag.textContent = css;
-      document.head.appendChild(tag);
-    }
     import('leaflet').then((L) => {
       const element = container.current as unknown as HTMLElement | null;
       if (cancelled || element === null) return;
@@ -94,13 +103,13 @@ export function LiveMap({ me, members, places, onSelectMember }: LiveMapProps) {
         iconSize: [100, 60],
         iconAnchor: [50, 19],
       });
-      L.marker([loc.lat, loc.lng], { icon, title: `${member.name} zoeken`, keyboard: true })
+      L.marker([loc.lat, loc.lng], { icon, title: t('findFriend', { name: member.name }), keyboard: true })
         .on('click', () => onSelect.current(member))
         .addTo(layer.current);
     }
 
     if (me.accuracy !== null) {
-      L.circle([me.lat, me.lng], { radius: me.accuracy, color: colors.accent, weight: 1, opacity: 0.5, fillOpacity: 0.1 }).addTo(layer.current);
+      L.circle([me.lat, me.lng], { radius: me.accuracy, color: colors.accentText, weight: 1, opacity: 0.5, fillOpacity: 0.1 }).addTo(layer.current);
     }
     L.marker([me.lat, me.lng], {
       icon: L.divIcon({ className: 'wbj-marker', html: '<div class="wbj-me"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }),
@@ -113,11 +122,11 @@ export function LiveMap({ me, members, places, onSelectMember }: LiveMapProps) {
       fitAll();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, me.lat, me.lng, me.accuracy, members, places]);
+  }, [ready, scheme, me.lat, me.lng, me.accuracy, members, places]);
 
   return (
     <View style={styles.wrap}>
-      <View ref={container} style={styles.map} accessibilityLabel="Kaart met je vrienden" />
+      <View ref={container as never} style={styles.map} accessibilityLabel={t('mapA11y')} />
       {!ready && (
         <View style={styles.loading} pointerEvents="none">
           <Spinner size="large" />
@@ -126,7 +135,7 @@ export function LiveMap({ me, members, places, onSelectMember }: LiveMapProps) {
       <Pressable
         onPress={fitAll}
         accessibilityRole="button"
-        accessibilityLabel="Iedereen in beeld"
+        accessibilityLabel={t('fitAll')}
         style={({ pressed }) => [styles.fit, pressed && { backgroundColor: colors.surfaceRaised }]}
         testID="fit-map"
       >
@@ -136,25 +145,25 @@ export function LiveMap({ me, members, places, onSelectMember }: LiveMapProps) {
   );
 }
 
-const css = `
+const mapCss = (scheme: ColorScheme) => `
 .leaflet-container { background: ${colors.background}; font-family: Inter, system-ui, sans-serif; }
-.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6); }
+${scheme === 'dark' ? '.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6); }' : ''}
 .wbj-marker { background: none; border: none; }
 .wbj-pin { width: 38px; height: 38px; margin: 0 auto; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font: 700 13px 'Space Grotesk', Inter, sans-serif; cursor: pointer; }
 .wbj-name { margin: 4px auto 0; width: max-content; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 8px; border-radius: 999px; background: ${colors.background}; color: ${colors.text}; font: 600 12px Inter, sans-serif; }
-.wbj-me { width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; background: #fff; border: 5px solid ${colors.accent}; box-shadow: 0 0 0 10px rgba(198, 244, 50, 0.18); }
-.wbj-place { background: transparent; border: none; box-shadow: none; color: #8F95A3; font: 600 11px Inter, sans-serif; letter-spacing: .04em; }
+.wbj-me { width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; background: #fff; border: 5px solid ${colors.accentText}; box-shadow: 0 0 0 10px ${colors.meHalo}; }
+.wbj-place { background: transparent; border: none; box-shadow: none; color: ${colors.placeholder}; font: 600 11px Inter, sans-serif; letter-spacing: .04em; }
 .wbj-place::before { display: none; }
-.leaflet-control-attribution { background: rgba(14, 15, 19, 0.7) !important; color: ${colors.textMuted}; font-size: 10px; }
+.leaflet-control-attribution { background: ${colors.surface} !important; color: ${colors.textMuted}; font-size: 10px; }
 .leaflet-control-attribution a { color: ${colors.textMuted}; }
 .leaflet-bar a { background: ${colors.surface}; color: ${colors.text}; border-color: ${colors.border}; }
 .leaflet-bar a:hover { background: ${colors.surfaceRaised}; }
 `;
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   wrap: { flex: 1, alignSelf: 'stretch', borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: colors.border },
   map: { flex: 1 },
-  loading: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  loading: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   fit: {
     position: 'absolute',
     top: 10,
@@ -169,4 +178,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

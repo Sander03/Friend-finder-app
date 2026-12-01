@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { distanceMeters, formatDistance, isStale, offsetMeters, type LatLng } from '../lib/geo';
-import { colors } from '../theme';
+import { t } from '../i18n';
+import { colors, themed } from '../theme';
 import type { Member, Place } from '../types/Group';
 import { Text } from './primitives/Text';
 
@@ -35,7 +36,7 @@ export function Radar({ me, members, places: allPlaces, onSelectMember }: RadarP
   };
 
   return (
-    <View style={styles.container} onLayout={onLayout} accessibilityLabel="Plattegrond met je vrienden">
+    <View style={styles.container} onLayout={onLayout} accessibilityLabel={t('mapA11y')}>
       {size > 0 && (
         <View style={{ width: size, height: size }}>
           {[1, 0.5].map((f) => (
@@ -61,7 +62,7 @@ export function Radar({ me, members, places: allPlaces, onSelectMember }: RadarP
               <View key={place.id} pointerEvents="none">
                 <View style={[styles.placeArea, { width: area, height: area, left: x - area / 2, top: y - area / 2 }]} />
                 <View style={[styles.placeLabel, { left: x - 50, top: y - area / 2 - 18 }]}>
-                  <Text size="sm" weight="medium" color="#8F95A3" align="center" numberOfLines={1}>
+                  <Text size="sm" weight="medium" color={colors.placeholder} align="center" numberOfLines={1}>
                     {place.name.toUpperCase()}
                   </Text>
                 </View>
@@ -88,7 +89,7 @@ export function Radar({ me, members, places: allPlaces, onSelectMember }: RadarP
                 <Pressable
                   onPress={() => onSelectMember(member)}
                   accessibilityRole="button"
-                  accessibilityLabel={`${member.name} zoeken`}
+                  accessibilityLabel={t('findFriend', { name: member.name })}
                   style={[
                     styles.marker,
                     stale ? { borderColor: member.color, borderStyle: 'dashed', backgroundColor: colors.background } : { backgroundColor: member.color },
@@ -104,14 +105,14 @@ export function Radar({ me, members, places: allPlaces, onSelectMember }: RadarP
               </View>
             );
           })}
-          <View style={[styles.me, { left: half - 11, top: half - 11 }]} accessibilityLabel="Jij" pointerEvents="none" />
+          <View style={[styles.me, { left: half - 11, top: half - 11 }]} accessibilityLabel={t('you')} pointerEvents="none" />
         </View>
       )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   container: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
   ring: { position: 'absolute', borderRadius: 999, borderWidth: 1, borderColor: colors.border },
   ringLabel: { position: 'absolute' },
@@ -124,8 +125,8 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
   },
   placeLabel: { position: 'absolute', width: 100 },
-  meHalo: { position: 'absolute', width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(198, 244, 50, 0.14)' },
-  me: { position: 'absolute', width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFFFFF', borderWidth: 5, borderColor: colors.accent },
+  meHalo: { position: 'absolute', width: 60, height: 60, borderRadius: 30, backgroundColor: colors.meHalo },
+  me: { position: 'absolute', width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFFFFF', borderWidth: 5, borderColor: colors.accentText },
   markerWrap: { position: 'absolute', width: 100, alignItems: 'center' },
   stale: { opacity: 0.6 },
   halo: { position: 'absolute', borderRadius: 999, borderWidth: 1 },
@@ -139,4 +140,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   nameTag: { marginTop: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: colors.background, maxWidth: 100 },
-});
+}));

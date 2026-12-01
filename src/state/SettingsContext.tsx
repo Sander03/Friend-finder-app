@@ -1,30 +1,43 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useLocales } from 'expo-localization';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
+import { useColorScheme } from 'react-native';
+import { setLanguage, t, type Language } from '../i18n';
+import { applyColorScheme, colors, type ColorScheme, type Palette } from '../theme';
 
 const KEY = 'waarbenje.settings';
 
-interface Settings {
+export type ThemeSetting = 'system' | ColorScheme;
+export type LanguageSetting = 'system' | Language;
+
+export interface Settings {
   mapView: 'radar' | 'map';
+  theme: ThemeSetting;
+  language: LanguageSetting;
+  shareLocation: boolean;
 }
 
 interface SettingsContextValue extends Settings {
+  scheme: ColorScheme;
+  activeLanguage: Language;
   update: (changes: Partial<Settings>) => void;
 }
 
-const defaults: Settings = { mapView: 'radar' };
+const defaults: Settings = { mapView: 'radar', theme: 'system', language: 'system', shareLocation: true };
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 export function SettingsProvider({ children }: PropsWithChildren) {
   const [settings, setSettings] = useState<Settings>(defaults);
+  const systemScheme = useColorScheme();
+  const locales = useLocales();
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
       .then((saved) => {
         if (saved !== null) setSettings({ ...defaults, ...(JSON.parse(saved) as Partial<Settings>) });
       })
-      .catch(() => {
-      });
+      .catch(() => {});
   }, []);
 
   const update = useCallback((changes: Partial<Settings>) => {
@@ -35,7 +48,17 @@ export function SettingsProvider({ children }: PropsWithChildren) {
     });
   }, []);
 
-  const value = useMemo(() => ({ ...settings, update }), [settings, update]);
+  const scheme: ColorScheme = settings.theme === 'system' ? (systemScheme === 'light' ? 'light' : 'dark') : settings.theme;
+  const phoneLanguage: Language = locales[0]?.languageCode === 'nl' ? 'nl' : 'en';
+  const activeLanguage: Language = settings.language === 'system' ? phoneLanguage : settings.language;
+
+  applyColorScheme(scheme);
+  setLanguage(activeLanguage);
+
+  const value = useMemo(
+    () => ({ ...settings, scheme, activeLanguage, update }),
+    [settings, scheme, activeLanguage, update],
+  );
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
@@ -44,4 +67,14 @@ export function useSettings(): SettingsContextValue {
   const context = useContext(SettingsContext);
   if (context === null) throw new Error('useSettings moet binnen een SettingsProvider gebruikt worden');
   return context;
+}
+
+export function useTheme(): { scheme: ColorScheme; colors: Palette } {
+  const { scheme } = useSettings();
+  return { scheme, colors };
+}
+
+export function useT(): typeof t {
+  useSettings();
+  return t;
 }

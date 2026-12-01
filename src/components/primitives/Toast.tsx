@@ -1,5 +1,5 @@
 import { View, StyleSheet } from 'react-native';
-import { colors, radius } from '../../theme';
+import { colors, radius, themed } from '../../theme';
 import { Text } from './Text';
 
 interface ToastProps {
@@ -20,7 +20,7 @@ export function Toast({ message, variant = 'default', visible }: ToastProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   base: {
     position: 'absolute',
     bottom: 24,
@@ -33,4 +33,4 @@ const styles = StyleSheet.create({
   default: { backgroundColor: colors.surfaceRaised },
   success: { backgroundColor: colors.accent },
   error: { backgroundColor: colors.danger },
-});
+}));

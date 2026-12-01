@@ -1,8 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type PropsWithChildren } from 'react';
-import type { LatLng } from '../lib/geo';
+import { distanceMeters, type LatLng } from '../lib/geo';
+import type { Position } from '../lib/location';
 import { createGroup, getMembers, getMyGroups, getPlaces, joinGroup, leaveGroup } from '../services/groupService';
 import type { Group, GroupSummary, Member, Place } from '../types/Group';
+
+const MAX_DISTANCE_FROM_DEMO_M = 3000;
 
 const currentGroupKey = (userId: string) => `waarbenje.group.${userId}`;
 
@@ -33,6 +36,7 @@ interface GroupData {
   members: Member[];
   myMemberId: string | null;
   myPosition: MyPosition | null;
+  realPosition: Position | null;
   status: 'idle' | 'loading' | 'ready' | 'error';
   error: string | null;
 }
@@ -44,6 +48,7 @@ interface GroupContextValue extends GroupData {
   create: (name: string, place: string, userId: string) => Promise<void>;
   select: (groupId: string, userId: string) => Promise<void>;
   leave: (userId: string) => Promise<void>;
+  setRealPosition: (position: Position | null) => void;
   reset: () => void;
 }
 
@@ -54,13 +59,16 @@ const initial: GroupData = {
   members: [],
   myMemberId: null,
   myPosition: null,
+  realPosition: null,
   status: 'idle',
   error: null,
 };
 
-function positionFor(group: Group | null): MyPosition | null {
+function positionFor(group: Group | null, real: Position | null): MyPosition | null {
   const demo = group?.center ?? null;
-  return demo !== null ? { ...demo, accuracy: null, isDemo: true } : null;
+  if (demo === null) return real !== null ? { ...real, isDemo: false } : null;
+  if (real !== null && distanceMeters(real, demo) <= MAX_DISTANCE_FROM_DEMO_M) return { ...real, isDemo: false };
+  return { ...demo, accuracy: null, isDemo: true };
 }
 
 const GroupContext = createContext<GroupContextValue | null>(null);
@@ -92,7 +100,7 @@ export function GroupProvider({ children }: PropsWithChildren) {
           places,
           members,
           myMemberId: me?.id ?? null,
-          myPosition: positionFor(group),
+          myPosition: positionFor(group, current.current.realPosition),
           status: 'ready',
         });
       } catch (error) {
@@ -147,11 +155,16 @@ export function GroupProvider({ children }: PropsWithChildren) {
     [load],
   );
 
+  const setRealPosition = useCallback(
+    (position: Position | null) => set({ realPosition: position, myPosition: positionFor(current.current.group, position) }),
+    [set],
+  );
+
   const reset = useCallback(() => set(initial), [set]);
 
   const value = useMemo(
-    () => ({ ...data, load, refreshMembers, join, create, select, leave, reset }),
-    [data, load, refreshMembers, join, create, select, leave, reset],
+    () => ({ ...data, load, refreshMembers, join, create, select, leave, setRealPosition, reset }),
+    [data, load, refreshMembers, join, create, select, leave, setRealPosition, reset],
   );
 
   return <GroupContext.Provider value={value}>{children}</GroupContext.Provider>;

@@ -4,11 +4,12 @@ import { View } from 'react-native';
 import { Spinner } from '../../src/components/primitives/Spinner';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { useGroups } from '../../src/state/GroupContext';
-import { colors } from '../../src/theme';
+import { useTheme } from '../../src/state/SettingsContext';
 
 export default function AppLayout() {
   const { isReady, user } = useAuthStore();
   const { load, reset } = useGroups();
+  const { colors } = useTheme();
 
   useEffect(() => {
     if (user !== null) void load(user.id);

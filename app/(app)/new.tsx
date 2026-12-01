@@ -10,9 +10,11 @@ import { Text } from '../../src/components/primitives/Text';
 import { StyledButton } from '../../src/components/StyledButton';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { useGroups } from '../../src/state/GroupContext';
+import { useT } from '../../src/state/SettingsContext';
 import { colors } from '../../src/theme';
 
 export default function NewGroupScreen() {
+  const t = useT();
   const { mode } = useLocalSearchParams<{ mode?: 'join' | 'create' }>();
   const user = useAuthStore((s) => s.user);
   const { join, create } = useGroups();
@@ -28,7 +30,7 @@ export default function NewGroupScreen() {
   const handleJoin = async () => {
     if (user === null) return;
     if (code.trim() === '') {
-      setJoinError('Vul de code van je vrienden in');
+      setJoinError(t('codeRequired'));
       return;
     }
     setJoinError('');
@@ -37,7 +39,7 @@ export default function NewGroupScreen() {
       await join(code, user.id);
       router.replace('/map');
     } catch (e) {
-      setJoinError(e instanceof Error ? e.message : 'Lid worden mislukt');
+      setJoinError(e instanceof Error ? e.message : t('joinFailed'));
     } finally {
       setJoining(false);
     }
@@ -46,7 +48,7 @@ export default function NewGroupScreen() {
   const handleCreate = async () => {
     if (user === null) return;
     if (name.trim() === '') {
-      setCreateError('Geef je groep een naam');
+      setCreateError(t('nameRequired'));
       return;
     }
     setCreateError('');
@@ -55,7 +57,7 @@ export default function NewGroupScreen() {
       await create(name.trim(), place.trim(), user.id);
       router.replace('/group');
     } catch (e) {
-      setCreateError(e instanceof Error ? e.message : 'Groep maken mislukt');
+      setCreateError(e instanceof Error ? e.message : t('createFailed'));
     } finally {
       setCreating(false);
     }
@@ -65,20 +67,20 @@ export default function NewGroupScreen() {
     <Card key="join">
       <Stack padding="md" gap="md">
         <Stack gap="sm">
-          <Text size="lg" weight="bold" display>Meedoen met een code</Text>
-          <Text size="sm" color={colors.textMuted}>Vraag de code van 6 tekens aan iemand uit de groep.</Text>
+          <Text size="lg" weight="bold" display>{t('joinWithCode')}</Text>
+          <Text size="sm" color={colors.textMuted}>{t('joinWithCodeText')}</Text>
         </Stack>
         <InputField
-          label="Groepscode"
+          label={t('groupCode')}
           value={code}
           onChangeText={(t) => setCode(t.toUpperCase())}
-          placeholder="bv. BENDE1"
+          placeholder={t('codePlaceholder')}
           autoCapitalize="characters"
           onSubmitEditing={handleJoin}
           error={joinError !== '' ? joinError : undefined}
           testID="code-input"
         />
-        <StyledButton label="Lid worden" icon="enter-outline" onPress={handleJoin} isLoading={joining} testID="join-button" />
+        <StyledButton label={t('join')} icon="enter-outline" onPress={handleJoin} isLoading={joining} testID="join-button" />
       </Stack>
     </Card>
   );
@@ -87,22 +89,22 @@ export default function NewGroupScreen() {
     <Card key="create">
       <Stack padding="md" gap="md">
         <Stack gap="sm">
-          <Text size="lg" weight="bold" display>Nieuwe groep</Text>
+          <Text size="lg" weight="bold" display>{t('newGroup')}</Text>
           <Text size="sm" color={colors.textMuted}>
-            Werkt overal: in het park, op het strand, in de stad of op een festival. Het delen stopt na 24 uur.
+            {t('newGroupText')}
           </Text>
         </Stack>
-        <InputField label="Naam van de groep" value={name} onChangeText={setName} placeholder="bv. Strandploeg" testID="new-group-name" />
+        <InputField label={t('groupName')} value={name} onChangeText={setName} placeholder={t('groupNamePlaceholder')} testID="new-group-name" />
         <InputField
-          label="Waar? (optioneel)"
+          label={t('where')}
           value={place}
           onChangeText={setPlace}
-          placeholder="bv. Strand Oostende"
+          placeholder={t('wherePlaceholder')}
           onSubmitEditing={handleCreate}
           error={createError !== '' ? createError : undefined}
           testID="new-group-place"
         />
-        <StyledButton label="Groep maken" icon="add" onPress={handleCreate} isLoading={creating} testID="create-group" />
+        <StyledButton label={t('createGroup')} icon="add" onPress={handleCreate} isLoading={creating} testID="create-group" />
       </Stack>
     </Card>
   );
@@ -111,8 +113,8 @@ export default function NewGroupScreen() {
     <Screen padding="md">
       <Stack gap="lg">
         <View style={styles.top}>
-          <IconButton icon="chevron-back" label="Terug" onPress={() => goBack('/')} testID="back-button" />
-          <Text size="xl" weight="bold" display>Groep toevoegen</Text>
+          <IconButton icon="chevron-back" label={t('back')} onPress={() => goBack('/')} testID="back-button" />
+          <Text size="xl" weight="bold" display>{t('addGroup')}</Text>
         </View>
         {mode === 'join' ? [joinCard, createCard] : [createCard, joinCard]}
       </Stack>

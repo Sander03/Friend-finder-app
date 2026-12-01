@@ -13,14 +13,16 @@ import { Text } from '../../src/components/primitives/Text';
 import { StyledButton } from '../../src/components/StyledButton';
 import { bearingDegrees, compassWord, distanceMeters, formatDistance, timeAgo } from '../../src/lib/geo';
 import { useGroups } from '../../src/state/GroupContext';
-import { colors } from '../../src/theme';
+import { useT } from '../../src/state/SettingsContext';
+import { colors, themed } from '../../src/theme';
 
 function BackButton() {
+  const t = useT();
   return (
     <Pressable
       onPress={() => (router.canGoBack() ? router.back() : router.replace('/map'))}
       accessibilityRole="button"
-      accessibilityLabel="Terug naar de kaart"
+      accessibilityLabel={t('backToMap')}
       style={styles.back}
       testID="back-button"
     >
@@ -30,6 +32,7 @@ function BackButton() {
 }
 
 export default function FriendScreen() {
+  const t = useT();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { members, myPosition: me, places } = useGroups();
   const member = members.find((m) => m.id === id);
@@ -39,11 +42,11 @@ export default function FriendScreen() {
       <Screen>
         <BackButton />
         <EmptyState
-          title="Vriend niet gevonden"
+          title={t('friendNotFound')}
           description={
             me === null
-              ? 'Probeer het in de demo-groep De Bende.'
-              : 'Deze vriend deelt op dit moment geen locatie.'
+              ? t('noOwnLocation')
+              : t('friendNotSharing')
           }
         />
       </Screen>
@@ -61,8 +64,8 @@ export default function FriendScreen() {
         <View style={styles.top}>
           <BackButton />
           <View style={{ flex: 1 }}>
-            <Text size="lg" weight="bold" display>{member.name} zoeken</Text>
-            <Text size="sm" color={colors.textMuted}>Laatst gezien {timeAgo(loc.updatedAt)}</Text>
+            <Text size="lg" weight="bold" display>{t('findFriend', { name: member.name })}</Text>
+            <Text size="sm" color={colors.textMuted}>{t('lastSeen', { time: timeAgo(loc.updatedAt) })}</Text>
           </View>
           <Avatar name={member.name} color={member.color} />
         </View>
@@ -71,11 +74,11 @@ export default function FriendScreen() {
 
         <Stack gap="sm" align="center">
           <Text size="xxl" weight="bold" display testID="distance">{formatDistance(meters)}</Text>
-          <Text weight="medium" align="center">Richting het {compassWord(bearing)}</Text>
+          <Text weight="medium" align="center">{t('heading', { direction: compassWord(bearing) })}</Text>
           {label !== null && <Text color={colors.textMuted} align="center">{label}</Text>}
           {loc.accuracy !== null && (
             <View style={{ alignSelf: 'center' }}>
-              <Badge label={`GPS ± ${Math.round(loc.accuracy)} m`} />
+              <Badge label={t('gpsAccuracy', { meters: Math.round(loc.accuracy) })} />
             </View>
           )}
         </Stack>
@@ -83,7 +86,7 @@ export default function FriendScreen() {
         {loc.note !== '' && (
           <Card>
             <Stack padding="md" gap="sm">
-              <Text size="sm" color={colors.textMuted}>Bericht van {member.name}</Text>
+              <Text size="sm" color={colors.textMuted}>{t('messageFrom', { name: member.name })}</Text>
               <Text weight="medium">“{loc.note}”</Text>
             </Stack>
           </Card>
@@ -91,7 +94,7 @@ export default function FriendScreen() {
 
         <View style={{ flex: 1 }} />
         <StyledButton
-          label="Flash mijn scherm"
+          label={t('flashMyScreen')}
           icon="flash"
           onPress={() => router.push({ pathname: '/flash', params: { name: member.name, color: member.color } })}
           testID="flash-button"
@@ -101,7 +104,7 @@ export default function FriendScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   back: {
     width: 44,
@@ -111,4 +114,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

@@ -1,5 +1,5 @@
 import { View, StyleSheet } from 'react-native';
-import { colors, spacing as space } from '../../theme';
+import { colors, spacing as space, themed } from '../../theme';
 
 interface DividerProps {
   orientation?: 'horizontal' | 'vertical';
@@ -20,8 +20,8 @@ export function Divider({ orientation = 'horizontal', spacing = 'none' }: Divide
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   base: { backgroundColor: colors.border },
   horizontal: { height: 1, width: '100%' },
   vertical: { width: 1, height: '100%' },
-});
+}));

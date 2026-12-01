@@ -9,7 +9,7 @@
   <p align="center">
     Vind je vrienden terug, waar je ook bent: in het park, op het strand of op een festival.
     <br />
-    <a href="https://friend-finder-app-53z9.vercel.app"><strong>Open de PWA »</strong></a>
+    <a href="https://friend-finder-app-53z9.vercel.app"><strong>Open de webversie »</strong></a>
   </p>
 </div>
 
@@ -18,8 +18,11 @@
   <ol>
     <li><a href="#over-het-project">Over het project</a></li>
     <li><a href="#inloggen">Inloggen</a></li>
+    <li><a href="#native-feature-gps-en-locatie">Native feature: GPS en locatie</a></li>
+    <li><a href="#instellingen">Instellingen</a></li>
+    <li><a href="#de-app-starten">De app starten</a></li>
+    <li><a href="#adf-en-agents">ADF en agents</a></li>
     <li><a href="#gebouwd-met">Gebouwd met</a></li>
-    <li><a href="#lokaal-draaien">Lokaal draaien</a></li>
     <li><a href="#het-idee">Het idee</a></li>
     <li><a href="#contact">Contact</a></li>
   </ol>
@@ -27,22 +30,18 @@
 
 ## Over het project
 
-Op een festival, in een vol park of op een druk strand raak je je vrienden snel kwijt. **Waarbenje** toont je vrienden op een plattegrond rond jou, met de afstand en de richting. Je maakt een groep, deelt de code en iedereen in de groep ziet elkaar. Een groep stopt automatisch na 24 uur.
-
-**Publieke link:** [https://friend-finder-app-53z9.vercel.app](https://friend-finder-app-53z9.vercel.app)
+Op een festival, in een vol park of op een druk strand raak je je vrienden snel kwijt. **Waarbenje** toont je vrienden live op een plattegrond rond jou, met de afstand en de richting. Je maakt een groep, deelt de code en iedereen in de groep ziet elkaar. Een groep stopt automatisch na 24 uur.
 
 | Scherm | Wat het doet |
 | --- | --- |
 | **Aanmelden** | Aanmelden of een account maken. |
 | **Start** | Je actieve groep, al je groepen en snelkoppelingen. |
-| **Kaart** | Radar of echte kaart met je vrienden, plus een lijst met afstand. |
-| **Vriend zoeken** | Pijl naar je vriend met de afstand. |
+| **Kaart** | Radar met jou in het midden en je vrienden rondom, live bijgewerkt. Knop om je locatie te pauzeren. |
+| **Vriend zoeken** | Pijl naar je vriend, de afstand en de GPS-nauwkeurigheid. |
 | **Flash** | Je scherm knippert in een felle kleur, zodat je vriend je ziet. |
 | **Groep** | Groepscode en leden bekijken, groep verlaten. |
 | **Groep toevoegen** | Een groep maken of meedoen met een code. |
-| **Instellingen** | Profiel en afmelden. |
-
-> Deze versie gebruikt nog geen native features (zoals GPS). In de demo-groep **De Bende** sta je daarom op een vaste plek, zodat de kaart altijd werkt.
+| **Instellingen** | Profiel (naam), thema, taal, locatie delen, privacy en afmelden. |
 
 <p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
 
@@ -53,35 +52,100 @@ Op een festival, in een vol park of op een druk strand raak je je vrienden snel 
 | E-mail | `niels@gmail.com` |
 | Wachtwoord | `niels01` |
 
-Dit account zit in de demo-groep **De Bende** met vier vrienden.
+Dit account zit in de demo-groep **De Bende** (code `BENDE1`) met vier vrienden. Je kan ook zelf een account maken.
+
+<p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
+
+## Native feature: GPS en locatie
+
+Waarbenje gebruikt **GPS en de locatiediensten** van je gsm via [`expo-location`](https://docs.expo.dev/versions/latest/sdk/location/). Je echte locatie wordt live gedeeld met de leden van je actieve groep, en je vrienden verschijnen live op je kaart.
+
+- De app vraagt toegang tot je locatie zodra je de kaart opent.
+- Je locatie wordt opgeslagen als je minstens 10 m verplaatst bent, of na 15 seconden.
+- Met de knop **Live / Gepauzeerd** op de kaart, of de schakelaar in **Instellingen**, stop je het delen. Je gedeelde locatie wordt dan meteen gewist.
+- Weiger je de toegang, dan toont de kaart een knop naar de instellingen van je gsm.
+
+### Zo test je het
+
+Je hebt twee accounts nodig, op twee toestellen of op één gsm en de webversie.
+
+1. Start de app in Expo Go (zie [De app starten](#de-app-starten)) en meld je aan.
+2. Tik op **Nieuwe groep**, geef de groep een naam en tik op **Groep maken**. Noteer de groepscode.
+3. Open de kaart en tik op **Toestaan** als je gsm toegang tot je locatie vraagt. Bovenaan staat **Live**, en jij staat in het midden van de radar.
+4. Op het tweede toestel: maak een account, tik op **Code invoeren**, vul de code in en open de kaart.
+5. Je ziet elkaar nu op de radar, met de afstand. Wandel een stukje: de afstand verandert binnen enkele seconden.
+6. Tik op je vriend: de pijl wijst naar hem en je ziet de GPS-nauwkeurigheid (bv. "GPS ± 8 m").
+7. Tik op **Live** om te pauzeren: op het andere toestel staat bij jou nu "Deelt geen locatie".
+8. Ga naar **Instellingen > Locatie**: daar zie je of de toegang tot je locatie is toegestaan.
+
+In de demo-groep **De Bende** sta je op een vaste plek op het festivalterrein als je er niet in de buurt bent. Zo kan je de app ook alleen uitproberen.
+
+<p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
+
+## Instellingen
+
+De app neemt de instellingen van je gsm over, en je kan ze zelf aanpassen in het scherm **Instellingen**.
+
+| Instelling | Keuzes | Standaard |
+| --- | --- | --- |
+| **Thema** | Zoals mijn gsm, Licht, Donker | Zoals mijn gsm: volgt de donkere modus van je toestel |
+| **Taal** | Zoals mijn gsm, Nederlands, English | Zoals mijn gsm: Nederlands als je gsm in het Nederlands staat, anders Engels |
+| **Locatie delen** | Aan, Uit | Aan |
+| **Profiel** | Je naam aanpassen | De naam waarmee je registreerde |
+
+Testen: zet de donkere modus of de taal van je gsm om terwijl de app open staat, of kies een thema en taal in Instellingen. Alle schermen passen zich meteen aan.
+
+<p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
+
+## De app starten
+
+Je hebt [Node.js](https://nodejs.org) 20 of nieuwer nodig, en de app **Expo Go** (SDK 58) op je gsm.
+
+1. Maak in de hoofdmap een bestand `.env` met de gegevens van het Supabase-project:
+
+   ```sh
+   EXPO_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon key>
+   ```
+
+2. Installeer en start:
+
+   ```sh
+   npm install
+   npx expo start
+   ```
+
+3. Scan de QR-code met Expo Go (Android) of met de camera (iPhone). Zit je gsm niet op hetzelfde wifi-netwerk als je computer, start dan met `npm run tunnel`.
+
+Een eigen database opzetten: voer [`supabase/schema.sql`](supabase/schema.sql) uit in de SQL Editor van Supabase.
+
+### Testen
+
+```sh
+npm run typecheck
+npx expo start --web --port 8081
+npx cypress run
+```
+
+<p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
+
+## ADF en agents
+
+- [`ADF.md`](ADF.md) beschrijft de app: de features met hun acceptatiecriteria, de schermen, de architectuur, de afspraken voor de code en het testplan.
+- In [`.claude/agents/`](.claude/agents/) staan drie agents die met de ADF werken:
+  - [`features`](.claude/agents/features.md) schrijft een nieuwe feature uit met acceptatiecriteria;
+  - [`develop`](.claude/agents/develop.md) bouwt een feature volgens de afspraken;
+  - [`test`](.claude/agents/test.md) test een feature tegen de acceptatiecriteria en rapporteert.
 
 <p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
 
 ## Gebouwd met
 
-* [Expo](https://expo.dev) en Expo Router (UCLL-boilerplate)
+* [Expo](https://expo.dev) SDK 58 en Expo Router (UCLL-boilerplate)
+* [`expo-location`](https://docs.expo.dev/versions/latest/sdk/location/) voor GPS en [`expo-localization`](https://docs.expo.dev/versions/latest/sdk/localization/) voor de taal van je gsm
 * [Supabase](https://supabase.com): database, login en live updates
-* [Leaflet](https://leafletjs.com) met OpenStreetMap voor de kaart
-* [Vercel](https://vercel.com) voor de hosting van de PWA
-
-<p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
-
-## Lokaal draaien
-
-1. Voer [`supabase/schema.sql`](supabase/schema.sql) uit in de SQL Editor van je Supabase-project.
-2. Maak een bestand `.env` in de hoofdmap:
-
-   ```sh
-   EXPO_PUBLIC_SUPABASE_URL=https://<jouw-project>.supabase.co
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=<jouw anon key>
-   ```
-
-3. Start de app:
-
-   ```sh
-   npm install
-   npm run web
-   ```
+* Zustand voor de login, React Context voor groepen en instellingen
+* [Cypress](https://www.cypress.io) voor de tests
 
 <p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
 
@@ -93,27 +157,25 @@ Jongeren van 16 tot 30 jaar die in groep op stap gaan: naar een festival, het st
 
 ### Roadmap
 
-**Fase 1: PWA (deze versie)**
+**Fase 1: PWA**
 
-- [x] Aanmelden en registreren
-- [x] Groep maken of meedoen met een code
-- [x] Radar en kaart met je vrienden
-- [x] Vriend zoeken met richting en afstand
-- [x] Flash-scherm
+- [x] Aanmelden, groepen maken en meedoen met een code
+- [x] Radar met je vrienden, vriend zoeken met richting en afstand, flash-scherm
 - [x] Groep stopt automatisch na 24 uur
 - [x] Installeerbaar als PWA
 
-**Fase 2: native features**
+**Fase 2: native app (deze versie)**
 
-- [ ] Je eigen locatie live delen (GPS)
-- [ ] Het scherm aan laten tijdens het zoeken
-- [ ] De groepscode delen via het deelmenu van je gsm
+- [x] Je echte locatie live delen via GPS
+- [x] Thema en taal overnemen van je gsm, of zelf kiezen
+- [x] Profiel aanpassen
 
-**Fase 3: native app**
+**Fase 3: volgende stappen**
 
-- [ ] Kompas dat meedraait met je gsm
+- [ ] Pushmeldingen als een vriend vraagt om te flashen
+- [ ] Foto-pin "Ik sta hier" met de camera
+- [ ] Biometrisch aanmelden
 - [ ] Locatie delen op de achtergrond
-- [ ] Pushmeldingen
 
 ### Concurrenten
 

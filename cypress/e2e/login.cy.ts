@@ -1,6 +1,10 @@
 describe('Login screen', () => {
   beforeEach(() => {
-    cy.visit('/login');
+    cy.visit('/login', {
+      onBeforeLoad(win) {
+        win.localStorage.setItem('waarbenje.settings', JSON.stringify({ language: 'nl', shareLocation: false }));
+      },
+    });
   });
 
   it('renders the login form', () => {
@@ -21,24 +25,24 @@ describe('Login screen', () => {
   });
 
   it('logs in, shows the home page and opens the friends map', () => {
-    const email = Cypress.env('email') as string | undefined;
-    const password = Cypress.env('password') as string | undefined;
-    if (!email || !password) {
-      cy.log('Geen testaccount meegegeven: test overgeslagen');
-      return;
-    }
+    cy.env(['email', 'password']).then(({ email, password }) => {
+      if (!email || !password) {
+        cy.log('Geen testaccount meegegeven: test overgeslagen');
+        return;
+      }
 
-    cy.get('[data-testid="email-input"]').type(email);
-    cy.get('[data-testid="password-input"]').type(password);
-    cy.get('[data-testid="login-button"]').click();
+      cy.get('[data-testid="email-input"]').type(email);
+      cy.get('[data-testid="password-input"]').type(password);
+      cy.get('[data-testid="login-button"]').click();
 
-    cy.location('pathname').should('eq', '/');
-    cy.contains('Jouw groepen').should('be.visible');
-    cy.get('[data-testid="group-BENDE1"]').click();
-    cy.location('pathname').should('eq', '/map');
-    cy.contains('Vrienden').should('be.visible');
-    cy.get('[data-testid="friend-Lotte"]').click();
-    cy.location('pathname').should('eq', '/friend');
-    cy.get('[data-testid="distance"]').should('be.visible');
+      cy.location('pathname').should('eq', '/');
+      cy.contains('Jouw groepen').should('be.visible');
+      cy.get('[data-testid="group-BENDE1"]').click();
+      cy.location('pathname').should('eq', '/map');
+      cy.contains('Vrienden').should('be.visible');
+      cy.get('[data-testid="friend-Lotte"]').click();
+      cy.location('pathname').should('eq', '/friend');
+      cy.get('[data-testid="distance"]').should('be.visible');
+    });
   });
 });

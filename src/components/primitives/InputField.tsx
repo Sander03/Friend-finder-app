@@ -1,5 +1,5 @@
 import { TextInput, View, StyleSheet } from 'react-native';
-import { colors, fonts, radius } from '../../theme';
+import { colors, fonts, radius, themed } from '../../theme';
 import { Text } from './Text';
 
 interface InputFieldProps {
@@ -29,12 +29,12 @@ export function InputField({
 }: InputFieldProps) {
   return (
     <View style={styles.container}>
-      <Text size="sm" weight="medium" color="#C4C8D0">{label}</Text>
+      <Text size="sm" weight="medium" color={colors.label}>{label}</Text>
       <TextInput
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#8F95A3"
+        placeholderTextColor={colors.placeholder}
         secureTextEntry={secureTextEntry}
         style={[styles.input, error !== undefined && styles.inputError]}
         testID={testID}
@@ -48,7 +48,7 @@ export function InputField({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   container: { gap: 8 },
   input: {
     height: 50,
@@ -62,4 +62,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
   },
   inputError: { borderColor: colors.danger },
-});
+}));

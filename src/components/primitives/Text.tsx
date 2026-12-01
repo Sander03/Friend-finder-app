@@ -1,5 +1,5 @@
 import { Text as RNText, StyleSheet } from 'react-native';
-import { colors, fonts } from '../../theme';
+import { colors, fonts, themed } from '../../theme';
 
 interface TextProps {
   children: React.ReactNode;
@@ -40,7 +40,7 @@ export function Text({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   base: {
     color: colors.text,
     fontFamily: fonts.body,
@@ -54,4 +54,4 @@ const styles = StyleSheet.create({
   normal: { fontWeight: '400' },
   medium: { fontWeight: '600' },
   bold: { fontWeight: '700' },
-});
+}));

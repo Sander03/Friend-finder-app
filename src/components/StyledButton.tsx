@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius } from '../theme';
+import { colors, radius, themed } from '../theme';
 import { Icon } from './primitives/Icon';
 import { Spinner } from './primitives/Spinner';
 import { Text } from './primitives/Text';
@@ -14,11 +14,8 @@ interface StyledButtonProps {
   testID?: string;
 }
 
-const labelColors = {
-  primary: colors.onAccent,
-  secondary: colors.text,
-  ghost: colors.accent,
-};
+const labelColor = (variant: NonNullable<StyledButtonProps['variant']>) =>
+  ({ primary: colors.onAccent, secondary: colors.text, ghost: colors.accentText })[variant];
 
 export function StyledButton({
   label,
@@ -45,18 +42,18 @@ export function StyledButton({
       testID={testID}
     >
       {isLoading ? (
-        <Spinner size="small" color={labelColors[variant]} />
+        <Spinner size="small" color={labelColor(variant)} />
       ) : (
         <View style={styles.content}>
-          {icon !== undefined && <Icon name={icon} size={20} color={labelColors[variant]} />}
-          <Text weight="medium" color={labelColors[variant]}>{label}</Text>
+          {icon !== undefined && <Icon name={icon} size={20} color={labelColor(variant)} />}
+          <Text weight="medium" color={labelColor(variant)}>{label}</Text>
         </View>
       )}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   base: {
     minHeight: 54,
     paddingHorizontal: 22,
@@ -70,4 +67,4 @@ const styles = StyleSheet.create({
   ghost: { backgroundColor: 'transparent' },
   pressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
   disabled: { opacity: 0.5 },
-});
+}));

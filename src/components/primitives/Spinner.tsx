@@ -6,7 +6,7 @@ interface SpinnerProps {
   color?: string;
 }
 
-export function Spinner({ size = 'small', color = colors.accent }: SpinnerProps) {
+export function Spinner({ size = 'small', color = colors.accentText }: SpinnerProps) {
   return <ActivityIndicator size={size} color={color} style={styles.base} />;
 }
 
