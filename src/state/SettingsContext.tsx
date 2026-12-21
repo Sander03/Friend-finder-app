@@ -15,20 +15,23 @@ export interface Settings {
   theme: ThemeSetting;
   language: LanguageSetting;
   shareLocation: boolean;
+  biometricLock: boolean;
 }
 
 interface SettingsContextValue extends Settings {
   scheme: ColorScheme;
   activeLanguage: Language;
+  loaded: boolean;
   update: (changes: Partial<Settings>) => void;
 }
 
-const defaults: Settings = { mapView: 'radar', theme: 'system', language: 'system', shareLocation: true };
+const defaults: Settings = { mapView: 'radar', theme: 'system', language: 'system', shareLocation: true, biometricLock: false };
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 export function SettingsProvider({ children }: PropsWithChildren) {
   const [settings, setSettings] = useState<Settings>(defaults);
+  const [loaded, setLoaded] = useState(false);
   const systemScheme = useColorScheme();
   const locales = useLocales();
 
@@ -37,7 +40,8 @@ export function SettingsProvider({ children }: PropsWithChildren) {
       .then((saved) => {
         if (saved !== null) setSettings({ ...defaults, ...(JSON.parse(saved) as Partial<Settings>) });
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoaded(true));
   }, []);
 
   const update = useCallback((changes: Partial<Settings>) => {
@@ -56,8 +60,8 @@ export function SettingsProvider({ children }: PropsWithChildren) {
   setLanguage(activeLanguage);
 
   const value = useMemo(
-    () => ({ ...settings, scheme, activeLanguage, update }),
-    [settings, scheme, activeLanguage, update],
+    () => ({ ...settings, scheme, activeLanguage, loaded, update }),
+    [settings, scheme, activeLanguage, loaded, update],
   );
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;

@@ -2,14 +2,15 @@
   "expo": {
     "name": "Waarbenje",
     "slug": "waarbenje",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "scheme": "waarbenje",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "be.ucll.waarbenje"
+      "bundleIdentifier": "be.ucll.waarbenje",
+      "buildNumber": "2"
     },
     "android": {
       "adaptiveIcon": {
@@ -20,7 +21,8 @@
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION"
-      ]
+      ],
+      "versionCode": 2
     },
     "web": {
       "bundler": "metro",
@@ -40,6 +42,13 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "Waarbenje toont je locatie aan de vrienden in je groep, zodat jullie elkaar terugvinden."
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Waarbenje gebruikt Face ID om de app te ontgrendelen."
         }
       ]
     ],

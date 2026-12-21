@@ -173,6 +173,21 @@ const nl = {
   editNote: 'Beschrijving aanpassen',
   cancel: 'Annuleren',
   noteSaveFailed: 'Opslaan mislukt. Probeer opnieuw.',
+  security: 'Beveiliging',
+  biometricLock: 'Ontgrendelen met {method}',
+  biometricLockText: 'Bij het openen van de app, en als ze langer dan 30 seconden op de achtergrond stond.',
+  biometricUnavailable: 'Je toestel heeft geen vingerafdruk of gezichtsherkenning.',
+  biometricNotEnrolled: 'Stel eerst een vingerafdruk of Face ID in op je gsm.',
+  biometricFace: 'Face ID',
+  biometricFingerprint: 'vingerafdruk',
+  biometricGeneric: 'biometrie',
+  biometricConfirm: 'Bevestig om ontgrendelen aan te zetten',
+  lockTitle: 'Waarbenje is vergrendeld',
+  lockText: 'Ontgrendel om verder te gaan, {name}.',
+  unlock: 'Ontgrendelen',
+  unlockPrompt: 'Ontgrendel Waarbenje',
+  unlockFailed: 'Ontgrendelen lukte niet. Probeer opnieuw.',
+  lockUsePassword: 'Afmelden en met wachtwoord aanmelden',
 };
 
 export type TranslationKey = keyof typeof nl;
@@ -350,6 +365,21 @@ const en: Record<TranslationKey, string> = {
   editNote: 'Edit description',
   cancel: 'Cancel',
   noteSaveFailed: 'Saving failed. Please try again.',
+  security: 'Security',
+  biometricLock: 'Unlock with {method}',
+  biometricLockText: 'When you open the app, and when it was in the background for more than 30 seconds.',
+  biometricUnavailable: 'Your device has no fingerprint or face recognition.',
+  biometricNotEnrolled: 'Set up a fingerprint or Face ID on your phone first.',
+  biometricFace: 'Face ID',
+  biometricFingerprint: 'fingerprint',
+  biometricGeneric: 'biometrics',
+  biometricConfirm: 'Confirm to turn on unlocking',
+  lockTitle: 'Waarbenje is locked',
+  lockText: 'Unlock to continue, {name}.',
+  unlock: 'Unlock',
+  unlockPrompt: 'Unlock Waarbenje',
+  unlockFailed: 'Unlocking failed. Please try again.',
+  lockUsePassword: 'Log out and use your password',
 };
 
 const dictionaries: Record<Language, Record<TranslationKey, string>> = { nl, en };

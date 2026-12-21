@@ -1,6 +1,6 @@
 {
   "name": "waarbenje",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
@@ -13,7 +13,9 @@
     "build:web": "expo export -p web",
     "serve:web": "npx serve dist -l 8081",
     "typecheck": "tsc --noEmit",
-    "icons": "node scripts/make-icons.js"
+    "icons": "node scripts/make-icons.js",
+    "test": "vitest run",
+    "build:android": "eas build -p android --profile preview"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.17",
@@ -25,9 +27,11 @@
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
     "expo-linking": "~58.0.17",
+    "expo-local-authentication": "~58.0.3",
     "expo-localization": "~58.0.5",
     "expo-location": "~58.0.23",
     "expo-router": "~58.0.33",
+    "expo-secure-store": "~58.0.4",
     "expo-status-bar": "~58.0.5",
     "leaflet": "^1.9.4",
     "react": "19.3.0",
@@ -48,7 +52,8 @@
     "cypress": "^16.4.0",
     "storybook": "^10.5.10",
     "typescript": "~6.0.3",
-    "vite": "^5.4.11"
+    "vite": "^5.4.11",
+    "vitest": "^2.1.9"
   },
   "private": true
 }

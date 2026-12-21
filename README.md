@@ -19,11 +19,15 @@
     <li><a href="#over-het-project">Over het project</a></li>
     <li><a href="#inloggen">Inloggen</a></li>
     <li><a href="#native-feature-gps-en-locatie">Native feature: GPS en locatie</a></li>
+    <li><a href="#native-feature-ontgrendelen-met-vingerafdruk-of-face-id">Native feature: ontgrendelen met vingerafdruk of Face ID</a></li>
     <li><a href="#instellingen">Instellingen</a></li>
     <li><a href="#de-app-starten">De app starten</a></li>
+    <li><a href="#testen">Testen</a></li>
+    <li><a href="#een-build-maken">Een build maken</a></li>
     <li><a href="#adf-en-agents">ADF en agents</a></li>
     <li><a href="#gebouwd-met">Gebouwd met</a></li>
     <li><a href="#het-idee">Het idee</a></li>
+    <li><a href="#problemen">Problemen</a></li>
     <li><a href="#contact">Contact</a></li>
   </ol>
 </details>
@@ -41,7 +45,8 @@ Op een festival, in een vol park of op een druk strand raak je je vrienden snel 
 | **Flash** | Je scherm knippert in een felle kleur, zodat je vriend je ziet. |
 | **Groep** | Groepscode en leden bekijken, groep verlaten. |
 | **Groep toevoegen** | Een groep maken of meedoen met een code. |
-| **Instellingen** | Profiel (naam), thema, taal, locatie delen, privacy en afmelden. |
+| **Instellingen** | Profiel (naam), thema, taal, locatie delen, ontgrendelen met vingerafdruk of Face ID, privacy en afmelden. |
+| **Vergrendeld** | Verschijnt als ontgrendelen met vingerafdruk of Face ID aan staat. |
 
 <p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
 
@@ -83,6 +88,30 @@ In de demo-groep **De Bende** sta je op een vaste plek op het festivalterrein al
 
 <p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
 
+## Native feature: ontgrendelen met vingerafdruk of Face ID
+
+Waarbenje kan vergrendelen met de **biometrie** van je gsm via [`expo-local-authentication`](https://docs.expo.dev/versions/latest/sdk/local-authentication/). Wie je ontgrendelde gsm leent, ziet dan niet zomaar waar je vrienden zijn.
+
+- Je zet het aan in **Instellingen > Beveiliging**. Aanzetten vraagt meteen je vingerafdruk of Face ID.
+- Staat het aan, dan vraagt de app je biometrie als je ze opent, en als ze langer dan 30 seconden op de achtergrond stond.
+- Lukt het niet, dan kan je opnieuw proberen of afmelden en met je wachtwoord aanmelden.
+- Je sessie staat op de gsm versleuteld in de Keychain (iOS) of Keystore (Android) via [`expo-secure-store`](https://docs.expo.dev/versions/latest/sdk/securestore/), niet in AsyncStorage.
+
+### Zo test je het
+
+Je hebt een gsm nodig met een ingestelde vingerafdruk of Face ID. In Expo Go op een iPhone werkt Face ID niet (een beperking van Apple); test dan op Android, met Touch ID, of met een build (zie [Een build maken](#een-build-maken)).
+
+1. Meld je aan en ga naar **Instellingen > Beveiliging**.
+2. Zet **Ontgrendelen met vingerafdruk** (of Face ID) aan en bevestig met je vinger of gezicht. De schakelaar blijft aan.
+3. Sluit de app volledig en open ze opnieuw: je ziet **Waarbenje is vergrendeld** en je gsm vraagt je vingerafdruk. Na het ontgrendelen zie je de startpagina.
+4. Ga 10 seconden naar een andere app en kom terug: de app is nog open.
+5. Ga 40 seconden naar een andere app en kom terug: de app is vergrendeld.
+6. Annuleer de vingerafdruk: je ziet een melding, en de knoppen **Ontgrendelen** en **Afmelden en met wachtwoord aanmelden**.
+
+Op een toestel zonder biometrie, en op het web, staat de schakelaar uit met uitleg.
+
+<p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
+
 ## Instellingen
 
 De app neemt de instellingen van je gsm over, en je kan ze zelf aanpassen in het scherm **Instellingen**.
@@ -92,6 +121,7 @@ De app neemt de instellingen van je gsm over, en je kan ze zelf aanpassen in het
 | **Thema** | Zoals mijn gsm, Licht, Donker | Zoals mijn gsm: volgt de donkere modus van je toestel |
 | **Taal** | Zoals mijn gsm, Nederlands, English | Zoals mijn gsm: Nederlands als je gsm in het Nederlands staat, anders Engels |
 | **Locatie delen** | Aan, Uit | Aan |
+| **Ontgrendelen met vingerafdruk of Face ID** | Aan, Uit | Uit |
 | **Profiel** | Je naam aanpassen | De naam waarmee je registreerde |
 
 Testen: zet de donkere modus of de taal van je gsm om terwijl de app open staat, of kies een thema en taal in Instellingen. Alle schermen passen zich meteen aan.
@@ -120,23 +150,63 @@ Je hebt [Node.js](https://nodejs.org) 20 of nieuwer nodig, en de app **Expo Go**
 
 Een eigen database opzetten: voer [`supabase/schema.sql`](supabase/schema.sql) uit in de SQL Editor van Supabase.
 
-### Testen
+<p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
+
+## Testen
+
+| Soort | Commando | Wat |
+| --- | --- | --- |
+| Types | `npm run typecheck` | TypeScript (strict) |
+| Unit tests | `npm test` | [Vitest](https://vitest.dev): afstand en richting, tijd, vertalingen, vergrendeling, veilige opslag (`tests/`) |
+| End-to-end | `npx cypress run` | Aanmelden, kaart, thema, taal en instellingen op het web (`cypress/e2e/`) |
+| Native | Expo Go | De checklists bij de native features hierboven |
+
+Voor Cypress moet de web-app draaien op poort 8081 (`npx expo start --web --port 8081`). De tests die aanmelden, hebben een account nodig:
 
 ```sh
-npm run typecheck
-npx expo start --web --port 8081
-npx cypress run
+npx cypress run --env email=niels@gmail.com,password=niels01
 ```
+
+Zonder `--env` slaan die tests het aanmelden over. Het volledige testplan en de resultaten staan in [`.adf/work-items/WBJ-02-native-app/test-results.md`](.adf/work-items/WBJ-02-native-app/test-results.md).
+
+<p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
+
+## Een build maken
+
+Versie **2.0.0**. Wat er per versie veranderde, staat in [`CHANGELOG.md`](CHANGELOG.md) (semantische versies).
+
+Een Android-app (APK) die je zonder Expo Go installeert, bouw je in de cloud met [EAS](https://docs.expo.dev/build/introduction/). Je hebt een gratis Expo-account nodig.
+
+```sh
+npm install -g eas-cli
+eas login
+npm run build:android
+```
+
+`npm run build:android` voert `eas build -p android --profile preview` uit (zie [`eas.json`](eas.json)). Als de build klaar is, scan je de QR-code op de EAS-pagina met je gsm, download je de APK en installeer je ze (sta "onbekende bronnen" toe). Voeg de Supabase-gegevens uit `.env` toe als [EAS-omgevingsvariabelen](https://docs.expo.dev/eas/environment-variables/), anders kan de app niet aanmelden.
+
+Voor iOS heb je een betaald Apple Developer-account nodig (`eas build -p ios`).
 
 <p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
 
 ## ADF en agents
 
-- [`ADF.md`](ADF.md) beschrijft de app: de features met hun acceptatiecriteria, de schermen, de architectuur, de afspraken voor de code en het testplan.
-- In [`.claude/agents/`](.claude/agents/) staan drie agents die met de ADF werken:
-  - [`features`](.claude/agents/features.md) schrijft een nieuwe feature uit met acceptatiecriteria;
-  - [`develop`](.claude/agents/develop.md) bouwt een feature volgens de afspraken;
-  - [`test`](.claude/agents/test.md) test een feature tegen de acceptatiecriteria en rapporteert.
+Het project gebruikt **ADF Core** (Augmented Delivery Framework), zie [`adf-HowToUse.md`](adf-HowToUse.md).
+
+| Map | Inhoud |
+| --- | --- |
+| [`.adf/project-context.md`](.adf/project-context.md) | De app: probleem, functies, techniek, afspraken, bouwen en testen |
+| [`.adf/architecture/`](.adf/architecture/) | Architectuur, C4-diagram (draw.io) en beslissingen ADR001–ADR003 |
+| [`.adf/work-items/WBJ-02-native-app/`](.adf/work-items/WBJ-02-native-app/) | Analyse, stories met acceptatiecriteria, tracker, development summary, code review, testresultaten en documentatie van deze versie |
+| [`.github/agents/`](.github/agents/) | De ADF Core-agents: context, analysis, architecture, story-writer, development, code-reviewer, testing, documenter |
+
+Voor Claude Code staan er drie agents in [`.claude/agents/`](.claude/agents/) die de ADF Core-stappen volgen:
+
+| Agent | ADF-stappen | Wat |
+| --- | --- | --- |
+| [`features`](.claude/agents/features.md) | analysis, story-writer | Een nieuwe feature uitschrijven in `.adf/work-items/` met stories en acceptatiecriteria |
+| [`develop`](.claude/agents/develop.md) | development | De stories bouwen volgens de afspraken en een development summary schrijven |
+| [`test`](.claude/agents/test.md) | code-reviewer, testing | Code review, alle tests draaien en de resultaten noteren |
 
 <p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
 
@@ -144,9 +214,11 @@ npx cypress run
 
 * [Expo](https://expo.dev) SDK 58 en Expo Router (UCLL-boilerplate)
 * [`expo-location`](https://docs.expo.dev/versions/latest/sdk/location/) voor GPS en [`expo-localization`](https://docs.expo.dev/versions/latest/sdk/localization/) voor de taal van je gsm
+* [`expo-local-authentication`](https://docs.expo.dev/versions/latest/sdk/local-authentication/) voor vingerafdruk en Face ID, [`expo-secure-store`](https://docs.expo.dev/versions/latest/sdk/securestore/) voor je sessie
 * [Supabase](https://supabase.com): database, login en live updates
-* Zustand voor de login, React Context voor groepen en instellingen
-* [Cypress](https://www.cypress.io) voor de tests
+* Zustand voor de login en de vergrendeling, React Context voor groepen en instellingen
+* [Vitest](https://vitest.dev) voor de unit tests, [Cypress](https://www.cypress.io) voor de end-to-end tests
+* [EAS Build](https://docs.expo.dev/build/introduction/) voor de Android-app
 
 <p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
 
@@ -171,12 +243,13 @@ Jongeren van 16 tot 30 jaar die in groep op stap gaan: naar een festival, het st
 - [x] Thema en taal overnemen van je gsm, of zelf kiezen
 - [x] Profiel aanpassen
 - [x] Jezelf zien op de kaart en zeggen waar je bent
+- [x] Ontgrendelen met vingerafdruk of Face ID
+- [x] Je sessie versleuteld bewaard op je gsm
 
 **Fase 3: volgende stappen**
 
 - [ ] Pushmeldingen als een vriend vraagt om te flashen
 - [ ] Foto-pin "Ik sta hier" met de camera
-- [ ] Biometrisch aanmelden
 - [ ] Locatie delen op de achtergrond
 
 ### Concurrenten
@@ -187,6 +260,17 @@ Jongeren van 16 tot 30 jaar die in groep op stap gaan: naar een festival, het st
 | **Google Maps locatie delen** | Je deelt per persoon, zonder groepsoverzicht. |
 | **WhatsApp live locatie** | Per chat, zonder afstand of richting. |
 | **Life360** | Gemaakt om permanent te volgen, niet voor een dag uit. |
+
+<p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
+
+## Problemen
+
+| Probleem | Oplossing |
+| --- | --- |
+| "Failed to fetch" bij aanmelden | Het gratis Supabase-project pauzeert na een week zonder gebruik. Na het wakker worden duurt het een paar minuten voor het weer antwoordt. Probeer het na 2 à 3 minuten opnieuw. |
+| Expo Go zegt dat de SDK niet past | Installeer de nieuwste Expo Go; de app gebruikt SDK 58. |
+| De QR-code werkt niet | Start met `npm run tunnel` als je gsm op een ander netwerk zit. |
+| Face ID doet niets in Expo Go | Normaal op een iPhone; test op Android of met een build. |
 
 <p align="right">(<a href="#readme-top">terug naar boven</a>)</p>
 

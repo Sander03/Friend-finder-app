@@ -8,6 +8,7 @@ import {
   updateName as updateNameService,
 } from '../services/authService';
 import type { User } from '../types/User';
+import { useLockStore } from './useLockStore';
 
 interface AuthState {
   user: User | null;
@@ -36,6 +37,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true });
     try {
       const user = await loginService(email, password);
+      useLockStore.getState().unlock();
       set({ user, isAuthenticated: true, isLoading: false });
     } catch (error) {
       set({ isLoading: false });
@@ -46,6 +48,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true });
     try {
       const user = await signUpService(name, email, password);
+      useLockStore.getState().unlock();
       set({ user, isAuthenticated: user !== null, isLoading: false });
       return user !== null;
     } catch (error) {

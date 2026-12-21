@@ -13,18 +13,21 @@ import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
 import { SegmentedControl } from '../../src/components/SegmentedControl';
 import { StyledButton } from '../../src/components/StyledButton';
+import { authenticate, getBiometricSupport, type BiometricSupport } from '../../src/lib/biometrics';
 import { getPermission, openPhoneSettings, requestPermission, type PermissionState } from '../../src/lib/location';
 import { stopSharing } from '../../src/services/groupService';
 import { useGroups } from '../../src/state/GroupContext';
 import { useSettings, useT, type LanguageSetting, type ThemeSetting } from '../../src/state/SettingsContext';
 import { useAuthStore } from '../../src/state/useAuthStore';
+import { useLockStore } from '../../src/state/useLockStore';
 import { colors, themed } from '../../src/theme';
 
 export default function SettingsScreen() {
   const t = useT();
   const { user, logout, updateName } = useAuthStore();
   const { myMemberId, load } = useGroups();
-  const { theme, language, shareLocation, update } = useSettings();
+  const { theme, language, shareLocation, biometricLock, update } = useSettings();
+  const unlock = useLockStore((s) => s.unlock);
 
   const [name, setName] = useState(user?.name ?? '');
   const [nameError, setNameError] = useState('');
@@ -32,10 +35,12 @@ export default function SettingsScreen() {
   const [savingName, setSavingName] = useState(false);
   const [permission, setPermission] = useState<PermissionState>('unknown');
   const [loggingOut, setLoggingOut] = useState(false);
+  const [biometrics, setBiometrics] = useState<BiometricSupport>({ available: false, enrolled: false, kind: null });
 
   useFocusEffect(
     useCallback(() => {
       void getPermission().then(setPermission);
+      void getBiometricSupport().then(setBiometrics);
     }, []),
   );
 
@@ -64,12 +69,31 @@ export default function SettingsScreen() {
     else setPermission(await requestPermission());
   };
 
+  const handleBiometricLock = async (enable: boolean) => {
+    if (!enable) {
+      update({ biometricLock: false });
+      return;
+    }
+    if (!(await authenticate(t('biometricConfirm'), t('cancel')))) return;
+    unlock();
+    update({ biometricLock: true });
+  };
+
   const handleLogout = async () => {
     setLoggingOut(true);
     if (myMemberId !== null) await stopSharing(myMemberId).catch(() => {});
     await logout();
     router.replace('/login');
   };
+
+  const canUseBiometrics = biometrics.available && biometrics.enrolled;
+  const biometricName =
+    biometrics.kind === 'face' ? t('biometricFace') : biometrics.kind === 'fingerprint' ? t('biometricFingerprint') : t('biometricGeneric');
+  const biometricHint = !biometrics.available
+    ? t('biometricUnavailable')
+    : !biometrics.enrolled
+      ? t('biometricNotEnrolled')
+      : t('biometricLockText');
 
   const permissionLabel =
     permission === 'granted' ? t('permissionGranted') : permission === 'denied' ? t('permissionDenied') : t('permissionUnknown');
@@ -189,6 +213,28 @@ export default function SettingsScreen() {
                   testID="location-permission"
                 />
               )}
+            </View>
+          </Card>
+        </Stack>
+
+        <Stack gap="sm">
+          <SectionTitle>{t('security')}</SectionTitle>
+          <Card>
+            <View style={styles.row}>
+              <Icon name="finger-print" size={22} color={colors.accentText} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text weight="medium">{t('biometricLock', { method: biometricName })}</Text>
+                <Text size="sm" color={colors.textMuted}>{biometricHint}</Text>
+              </View>
+              <Switch
+                value={biometricLock && canUseBiometrics}
+                onValueChange={(value) => void handleBiometricLock(value)}
+                disabled={!canUseBiometrics}
+                accessibilityLabel={t('biometricLock', { method: biometricName })}
+                trackColor={{ false: colors.borderStrong, true: colors.accent }}
+                thumbColor={Platform.OS === 'android' ? colors.surface : undefined}
+                testID="setting-biometric-lock"
+              />
             </View>
           </Card>
         </Stack>

@@ -1,0 +1,64 @@
+# Testresultaten: WBJ-02 Native app
+
+Datum: 21 december 2026 · Versie 2.0.0 · Bronnen: [stories.md](stories.md), [development-summary.md](development-summary.md), [code-review.md](code-review.md)
+
+## Overzicht
+
+| Soort | Commando | Resultaat |
+| --- | --- | --- |
+| Types | `npm run typecheck` | geslaagd |
+| Unit tests | `npm test` | 28 / 28 geslaagd (4 bestanden) |
+| End-to-end (web) | `npx cypress run` | 9 / 9 geslaagd; 2 tests stoppen vroeg zonder inloggegevens |
+| Android-bundel | `npx expo export -p android` | geslaagd (1368 modules) |
+| iOS-bundel | `npx expo export -p ios` | geslaagd (1373 modules) |
+| Manueel, browser | aanmelden, kaart, rij "Jij", thema, taal | geslaagd (12 december) |
+| Manueel, gsm | GPS en biometrie in Expo Go | nog te doen, zie checklist |
+
+## Unit tests per story
+
+| Story | Bestand | Wat |
+| --- | --- | --- |
+| Story_002 | `tests/secureStorage.test.ts` | kort en lang bewaren, stukken < 2048, opruimen, wissen, verhuizen uit AsyncStorage, lege opslag |
+| Story_003 | `tests/lockStore.test.ts` | start vergrendeld, ontgrendelen, < 30 s blijft open, ≥ 30 s vergrendeld, telt vanaf de eerste keer op de achtergrond |
+| Story_008 | `tests/geo.test.ts` | afstand, richting, kompaswoord, afstand opmaken (NL/EN), dichtste punt, tijd |
+| Story_009 | `tests/i18n.test.ts` | vertalen, variabelen, ontbrekende variabele, locale |
+
+## End-to-end tests
+
+| Spec | Story | Tests |
+| --- | --- | --- |
+| `cypress/e2e/login.cy.ts` | Story_001, Story_007 | formulier, lege velden, wisselen naar registreren, aanmelden en de kaart met rij "Jij" (*) |
+| `cypress/e2e/settings.cy.ts` | Story_009, Story_010 | Engels en Nederlands, licht en donker, instellingenscherm (*) |
+
+(*) Heeft `CYPRESS_email` en `CYPRESS_password` nodig. Zonder die waarden stopt de test vroeg en telt hij als geslaagd.
+
+De eerste run na het opstarten van de server faalde 2 keer met een time-out op `cy.visit`, omdat Metro de web-bundel nog aan het bouwen was. De twee volgende runs slaagden volledig.
+
+## Manuele checklist op de gsm (Expo Go)
+
+| # | Story | Stap | Verwacht |
+| --- | --- | --- | --- |
+| 1 | 001 | Aanmelden met het testaccount | Startpagina met "Hoi niels" |
+| 2 | 002 | App volledig sluiten en heropenen | Nog aangemeld |
+| 3 | 005 | Kaart openen | De gsm vraagt toegang tot je locatie |
+| 4 | 005 | Toestaan, eigen groep openen | Stip op je echte positie; badge "Live" |
+| 5 | 005 | Tweede gsm in dezelfde groep, 20 m wandelen | Je beweegt op de andere gsm zonder verversen |
+| 6 | 006 | Tik op Live | Gepauzeerd; je verdwijnt bij je vrienden |
+| 7 | 006 | Toegang intrekken in de instellingen van de gsm | Uitleg en knop "Open instellingen" |
+| 8 | 003 | Instellingen → Beveiliging → schakelaar aan, vingerafdruk | Schakelaar blijft aan |
+| 9 | 003 | App sluiten en heropenen | Vergrendelscherm, vingerafdruk ontgrendelt |
+| 10 | 003 | 10 s naar een andere app, terug | Niet vergrendeld |
+| 11 | 003 | 40 s naar een andere app, terug | Vergrendeld |
+| 12 | 009 | Donkere modus van de gsm omschakelen | App volgt meteen |
+
+## Defecten
+
+| Id | Omschrijving | Status |
+| --- | --- | --- |
+| D1 | Vergrendelscherm meteen na het aanzetten van biometrie (code review B1) | opgelost |
+
+## Restrisico's
+
+- GPS en biometrie zijn niet automatisch getest: Cypress draait op het web, waar die native modules niet bestaan.
+- De APK (`eas build`) is nog niet gebouwd: daarvoor is een Expo-account nodig.
+- Face ID in Expo Go op iOS werkt niet (zie ADR003).
