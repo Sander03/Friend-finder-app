@@ -6,7 +6,7 @@ Waarbenje volgt [semantische versies](https://semver.org/): MAJOR.MINOR.PATCH.
 
 Nieuw:
 - Native app voor Android en iOS (Expo SDK 58), te testen in Expo Go of als APK.
-- Je echte GPS-locatie delen met je groep; vrienden live op de radar.
+- Je echte GPS-locatie delen met je groep; vrienden live op de radar of op een straatkaart (Leaflet in een WebView, ook op de gsm).
 - Rij "Jij" op de kaart: zeg in een paar woorden waar je staat.
 - Ontgrendelen met vingerafdruk of Face ID.
 - Instellingen: profielnaam, thema en taal (standaard zoals je gsm), locatie delen, biometrie.

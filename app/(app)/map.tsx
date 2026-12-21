@@ -108,7 +108,7 @@ export default function MapScreen() {
           </View>
         )}
 
-        {Platform.OS === 'web' && myPosition !== null && (
+        {myPosition !== null && (
           <View style={styles.switch} accessibilityRole="tablist">
             {(['radar', 'map'] as const).map((view) => (
               <Pressable
