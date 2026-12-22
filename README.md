@@ -41,7 +41,7 @@ Op een festival, in een vol park of op een druk strand raak je je vrienden snel 
 | **Aanmelden** | Aanmelden of een account maken. |
 | **Start** | Je actieve groep, al je groepen en snelkoppelingen. |
 | **Kaart** | Kies bovenaan tussen **Radar** (jij in het midden, je vrienden rondom) en **Kaart** (een echte straatkaart van OpenStreetMap), allebei live bijgewerkt. Bovenaan de lijst sta jij: tik erop om te zeggen waar je bent (bv. "Bij de gele vlag"). Knop om je locatie te pauzeren. |
-| **Vriend zoeken** | Pijl naar je vriend, de afstand en de GPS-nauwkeurigheid. |
+| **Vriend zoeken** | Pijl naar je vriend die op de gsm meedraait met het kompas, de afstand en de GPS-nauwkeurigheid. |
 | **Flash** | Je scherm knippert in een felle kleur, zodat je vriend je ziet. |
 | **Groep** | Groepscode en leden bekijken, groep verlaten. |
 | **Groep toevoegen** | Een groep maken of meedoen met een code. |
@@ -79,7 +79,7 @@ Je hebt twee accounts nodig, op twee toestellen of op één gsm en de webversie.
 3. Open de kaart en tik op **Toestaan** als je gsm toegang tot je locatie vraagt. Bovenaan staat **Live**, en jij staat in het midden van de radar.
 4. Op het tweede toestel: maak een account, tik op **Code invoeren**, vul de code in en open de kaart.
 5. Je ziet elkaar nu op de radar, met de afstand. Tik bovenaan op **Kaart** om elkaar op een straatkaart te zien. Wandel een stukje: de afstand verandert binnen enkele seconden.
-6. Tik op je vriend: de pijl wijst naar hem en je ziet de GPS-nauwkeurigheid (bv. "GPS ± 8 m").
+6. Tik op je vriend: de pijl wijst naar hem en je ziet de GPS-nauwkeurigheid (bv. "GPS ± 8 m"). Hou je gsm plat en draai rond: de radar en de pijl draaien mee met het kompas.
 7. Tik op de rij **Jij** bovenaan de lijst, schrijf waar je bent (bv. "Bij de ingang") en tik op **Opslaan**. Op het andere toestel staat die tekst bij "Bericht van ..." als je vriend jou zoekt.
 8. Tik op **Live** om te pauzeren: op het andere toestel staat bij jou nu "Deelt geen locatie".
 9. Ga naar **Instellingen > Locatie**: daar zie je of de toegang tot je locatie is toegestaan.
@@ -175,15 +175,34 @@ Zonder `--env` slaan die tests het aanmelden over. Het volledige testplan en de 
 
 Versie **2.0.0**. Wat er per versie veranderde, staat in [`CHANGELOG.md`](CHANGELOG.md) (semantische versies).
 
-Een Android-app (APK) die je zonder Expo Go installeert, bouw je in de cloud met [EAS](https://docs.expo.dev/build/introduction/). Je hebt een gratis Expo-account nodig.
+Een Android-app (APK) die je zonder Expo Go installeert, bouw je in de cloud met [EAS](https://docs.expo.dev/build/introduction/). Je hebt een gratis [Expo-account](https://expo.dev/signup) nodig.
+
+**1. Aanmelden bij EAS en het project koppelen**
 
 ```sh
 npm install -g eas-cli
 eas login
+eas init
+```
+
+`eas init` maakt het project aan op expo.dev en zet zijn id in `app.json`.
+
+**2. De Supabase-gegevens meegeven**
+
+`.env` gaat niet mee naar EAS (het staat in `.gitignore`). Zet de twee waarden uit je `.env` daarom één keer als [EAS-omgevingsvariabelen](https://docs.expo.dev/eas/environment-variables/) voor de omgeving `preview`. Gebruik alleen de publishable/anon key, nooit de secret key.
+
+```sh
+eas env:create --environment preview --name EXPO_PUBLIC_SUPABASE_URL --value "<jouw Supabase-URL>" --visibility plaintext
+eas env:create --environment preview --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "<jouw anon key>" --visibility plaintext
+```
+
+**3. De APK bouwen**
+
+```sh
 npm run build:android
 ```
 
-`npm run build:android` voert `eas build -p android --profile preview` uit (zie [`eas.json`](eas.json)). Als de build klaar is, scan je de QR-code op de EAS-pagina met je gsm, download je de APK en installeer je ze (sta "onbekende bronnen" toe). Voeg de Supabase-gegevens uit `.env` toe als [EAS-omgevingsvariabelen](https://docs.expo.dev/eas/environment-variables/), anders kan de app niet aanmelden.
+Dit voert `eas build -p android --profile preview` uit (zie [`eas.json`](eas.json)). De eerste keer vraagt EAS of het een keystore mag maken: antwoord **ja**. Een build duurt ongeveer 10 tot 20 minuten. Daarna krijg je een link en een QR-code: download daar het `.apk`-bestand, of open de link op je gsm en installeer de app (sta "onbekende bronnen" toe).
 
 Voor iOS heb je een betaald Apple Developer-account nodig (`eas build -p ios`).
 

@@ -8,6 +8,7 @@ import {
   isExpired,
   isStale,
   nearest,
+  rotateToHeading,
   timeAgo,
   timeLeft,
 } from '../src/lib/geo';
@@ -42,6 +43,26 @@ describe('bearingDegrees en compassWord', () => {
 
   it('rondt 350 graden af naar noorden', () => {
     expect(compassWord(350)).toBe('noorden');
+  });
+});
+
+describe('rotateToHeading', () => {
+  const east = { east: 100, north: 0 };
+
+  it('laat alles staan als je naar het noorden kijkt', () => {
+    expect(rotateToHeading(east, 0)).toEqual({ right: 100, ahead: 0 });
+  });
+
+  it('zet een vriend in het oosten recht voor je als je naar het oosten kijkt', () => {
+    const { right, ahead } = rotateToHeading(east, 90);
+    expect(right).toBeCloseTo(0);
+    expect(ahead).toBeCloseTo(100);
+  });
+
+  it('zet een vriend in het oosten links als je naar het zuiden kijkt', () => {
+    const { right, ahead } = rotateToHeading(east, 180);
+    expect(right).toBeCloseTo(-100);
+    expect(ahead).toBeCloseTo(0);
   });
 });
 

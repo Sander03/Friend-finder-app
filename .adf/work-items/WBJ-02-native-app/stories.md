@@ -114,6 +114,16 @@ Delivery context: **Release 2.0.0** (native app). Layer tags: Front-End, Busines
 - **AC:** pijl in de juiste richting, afstand, dichtste herkenningspunt, nauwkeurigheid; flash-scherm in de kleur van je vriend.
 - **Regressie:** ja (unit tests voor afstand en richting) · **Demo:** tik op een vriend · **Waarde:** de laatste meters.
 
+### Story_013 Radar en pijl draaien mee met het kompas
+
+- **Epic:** E3 · **Lagen:** Front-End, Integration · **Afhankelijk van:** Story_005, Story_008
+- **Als** gebruiker **wil ik** dat de radar en de pijl meedraaien met mijn gsm **zodat** ik meteen zie welke kant ik op moet.
+- **AC:**
+  1. Op de gsm staat bovenaan de radar de richting waarin ik kijk; de N schuift mee en namen blijven rechtop.
+  2. De pijl bij "Vriend zoeken" wijst naar mijn vriend, ook als ik draai.
+  3. Zonder kompas, en op het web, blijft het noorden bovenaan.
+- **Regressie:** ja (unit tests voor de draaiing) · **Demo:** gsm plat houden en ronddraaien · **Waarde:** de juiste kant op zonder na te denken over windrichtingen.
+
 ---
 
 ## Epic E4: Instellingen en profiel

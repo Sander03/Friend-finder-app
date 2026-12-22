@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import { distanceMeters, formatDistance, isStale, offsetMeters, type LatLng } from '../lib/geo';
+import { useHeading } from '../hooks/useHeading';
+import { distanceMeters, formatDistance, isStale, offsetMeters, rotateToHeading, type LatLng } from '../lib/geo';
 import { t } from '../i18n';
 import { colors, themed } from '../theme';
 import type { Member, Place } from '../types/Group';
@@ -20,20 +21,22 @@ const PLACES_WITHIN_M = 1000;
 
 export function Radar({ me, members, places: allPlaces, onSelectMember }: RadarProps) {
   const [size, setSize] = useState(0);
+  const heading = useHeading();
   const onLayout = (e: LayoutChangeEvent) => setSize(Math.min(e.nativeEvent.layout.width, e.nativeEvent.layout.height));
 
   const places = allPlaces.filter((p) => distanceMeters(me, p) <= PLACES_WITHIN_M);
   const located = members.filter((m) => m.location !== null);
   const offsets = [...located.map((m) => offsetMeters(me, m.location!)), ...places.map((p) => offsetMeters(me, p))];
-  const furthest = Math.max(MIN_RANGE_M, ...offsets.map((o) => Math.max(Math.abs(o.east), Math.abs(o.north))));
+  const furthest = Math.max(MIN_RANGE_M, ...offsets.map((o) => (heading === null ? Math.max(Math.abs(o.east), Math.abs(o.north)) : Math.hypot(o.east, o.north))));
   const range = [50, 75, 100, 125, 150, 200, 300, 400, 600, 1000, 2000, 3000, 5000, 10000, 25000, 50000].find((r) => r >= furthest * 1.08) ?? furthest * 1.08;
 
   const half = size / 2;
   const scale = (half - MARKER) / range;
   const project = (point: LatLng) => {
-    const { east, north } = offsetMeters(me, point);
-    return { x: half + east * scale, y: half - north * scale };
+    const { right, ahead } = rotateToHeading(offsetMeters(me, point), heading ?? 0);
+    return { x: half + right * scale, y: half - ahead * scale };
   };
+  const north = rotateToHeading({ east: 0, north: half - 12 }, heading ?? 0);
 
   return (
     <View style={styles.container} onLayout={onLayout} accessibilityLabel={t('mapA11y')}>
@@ -51,7 +54,7 @@ export function Radar({ me, members, places: allPlaces, onSelectMember }: RadarP
           <View style={[styles.ringLabel, { left: half + 6, top: MARKER - 9 }]}>
             <Text size="sm" color={colors.textMuted}>{formatDistance(range)}</Text>
           </View>
-          <View style={[styles.north, { left: half - 10, top: 2 }]}>
+          <View style={[styles.north, { left: half + north.right - 10, top: half - north.ahead - 10 }]}>
             <Text size="sm" weight="bold" color={colors.textMuted}>N</Text>
           </View>
 

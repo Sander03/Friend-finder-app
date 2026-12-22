@@ -83,3 +83,23 @@ export function watchPosition(onPosition: (position: Position) => void, onDenied
     subscription?.remove();
   };
 }
+
+export function watchHeading(onHeading: (degrees: number) => void): () => void {
+  if (Platform.OS === 'web') return () => {};
+
+  let subscription: Location.LocationSubscription | null = null;
+  let stopped = false;
+  Location.watchHeadingAsync(({ trueHeading, magHeading }) => {
+    if (!stopped) onHeading(trueHeading >= 0 ? trueHeading : magHeading);
+  })
+    .then((sub) => {
+      if (stopped) sub.remove();
+      else subscription = sub;
+    })
+    .catch(() => {});
+
+  return () => {
+    stopped = true;
+    subscription?.remove();
+  };
+}

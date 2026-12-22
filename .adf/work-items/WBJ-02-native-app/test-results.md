@@ -7,7 +7,7 @@ Datum: 21 december 2026 · Versie 2.0.0 · Bronnen: [stories.md](stories.md), [d
 | Soort | Commando | Resultaat |
 | --- | --- | --- |
 | Types | `npm run typecheck` | geslaagd |
-| Unit tests | `npm test` | 28 / 28 geslaagd (4 bestanden) |
+| Unit tests | `npm test` | 31 / 31 geslaagd (4 bestanden) |
 | End-to-end (web) | `npx cypress run` | 9 / 9 geslaagd; 2 tests stoppen vroeg zonder inloggegevens |
 | Android-bundel | `npx expo export -p android` | geslaagd (1368 modules) |
 | iOS-bundel | `npx expo export -p ios` | geslaagd (1373 modules) |
@@ -21,6 +21,7 @@ Datum: 21 december 2026 · Versie 2.0.0 · Bronnen: [stories.md](stories.md), [d
 | Story_002 | `tests/secureStorage.test.ts` | kort en lang bewaren, stukken < 2048, opruimen, wissen, verhuizen uit AsyncStorage, lege opslag |
 | Story_003 | `tests/lockStore.test.ts` | start vergrendeld, ontgrendelen, < 30 s blijft open, ≥ 30 s vergrendeld, telt vanaf de eerste keer op de achtergrond |
 | Story_008 | `tests/geo.test.ts` | afstand, richting, kompaswoord, afstand opmaken (NL/EN), dichtste punt, tijd |
+| Story_013 | `tests/geo.test.ts` | radar draaien bij kijkrichting noord, oost en zuid |
 | Story_009 | `tests/i18n.test.ts` | vertalen, variabelen, ontbrekende variabele, locale |
 
 ## End-to-end tests
@@ -50,6 +51,7 @@ De eerste run na het opstarten van de server faalde 2 keer met een time-out op `
 | 10 | 003 | 10 s naar een andere app, terug | Niet vergrendeld |
 | 11 | 003 | 40 s naar een andere app, terug | Vergrendeld |
 | 12 | 009 | Donkere modus van de gsm omschakelen | App volgt meteen |
+| 13 | 013 | Gsm plat houden en ronddraaien op de radar en bij "Vriend zoeken" | De N, je vrienden en de pijl draaien mee; namen blijven rechtop |
 
 ## Defecten
 

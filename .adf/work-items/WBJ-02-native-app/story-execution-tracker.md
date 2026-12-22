@@ -14,3 +14,4 @@
 | 10 | Story_008 | Vriend zoeken | E3 | Done |
 | 11 | Story_003 | Ontgrendelen met vingerafdruk of Face ID | E1 | Done (manuele test op de gsm nog te doen) |
 | 12 | Story_012 | Android-build, versie en release notes | E5 | Doing (APK nog te bouwen met een Expo-account) |
+| 13 | Story_013 | Radar en pijl draaien mee met het kompas | E3 | Done (manuele test op de gsm nog te doen) |

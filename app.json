@@ -6,7 +6,6 @@
     "orientation": "portrait",
     "scheme": "waarbenje",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "be.ucll.waarbenje",
@@ -50,7 +49,8 @@
         {
           "faceIDPermission": "Waarbenje gebruikt Face ID om de app te ontgrendelen."
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true

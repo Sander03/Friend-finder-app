@@ -43,6 +43,14 @@ export function offsetMeters(a: LatLng, b: LatLng): { east: number; north: numbe
   return { east, north };
 }
 
+export function rotateToHeading(offset: { east: number; north: number }, heading: number): { right: number; ahead: number } {
+  const h = toRad(heading);
+  return {
+    right: offset.east * Math.cos(h) - offset.north * Math.sin(h),
+    ahead: offset.east * Math.sin(h) + offset.north * Math.cos(h),
+  };
+}
+
 export function nearest<T extends LatLng>(point: LatLng, items: T[]): { item: T; meters: number } | null {
   let best: { item: T; meters: number } | null = null;
   for (const item of items) {
