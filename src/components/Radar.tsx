@@ -19,9 +19,7 @@ interface RadarProps {
 const MARKER = 40;
 const LABEL_WIDTH = 136;
 const BEZEL = 24;
-const NEAREST_TO_ME = 46;
-const NEARBY_TOGETHER = 66;
-const NEARBY_SPOTS = [235, 125, 0];
+const NEAREST_TO_ME = 38;
 const PLACES_WITHIN_M = 1000;
 const BEAM_HALF_ANGLE = 24;
 const BEAM_SPREAD = Math.tan((BEAM_HALF_ANGLE * Math.PI) / 180);
@@ -82,7 +80,6 @@ export function Radar({ me, members, places: allPlaces, onSelectMember }: RadarP
     .filter((m) => m.location !== null)
     .map((member) => ({ member, location: member.location!, meters: distanceMeters(me, member.location!) }))
     .sort((a, b) => b.meters - a.meters);
-  const nearby = located.filter((f) => isNearby(f.meters, me.accuracy, f.location.accuracy)).map((f) => f.member.id);
   const range = radarRange([...located.map((f) => f.meters), ...places.map((p) => distanceMeters(me, p))]);
 
   const half = size / 2;
@@ -144,10 +141,8 @@ export function Radar({ me, members, places: allPlaces, onSelectMember }: RadarP
           <View style={[styles.me, { left: half - 11, top: half - 11 }]} accessibilityLabel={t('you')} pointerEvents="none" />
 
           {located.map(({ member, location, meters }) => {
-            const spot = nearby.indexOf(member.id);
-            const isClose = spot !== -1;
-            const fixed = nearby.length === 1 ? onCircle(180, NEAREST_TO_ME) : onCircle(NEARBY_SPOTS[Math.max(0, spot) % NEARBY_SPOTS.length], NEARBY_TOGETHER);
-            const { x, y, inBeam } = isClose ? { x: half + fixed.x, y: half + fixed.y, inBeam: false } : project(location, NEAREST_TO_ME);
+            const isClose = isNearby(meters, me.accuracy, location.accuracy);
+            const { x, y, inBeam } = project(location, NEAREST_TO_ME);
             const stale = isStale(location.updatedAt);
             const accuracy = location.accuracy ?? 0;
             const halo = Math.max(MARKER + 10, Math.min(100, toPixels(meters + accuracy) - toPixels(Math.max(0, meters - accuracy))));

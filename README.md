@@ -69,7 +69,7 @@ Waarbenje gebruikt **GPS en de locatiediensten** van je gsm via [`expo-location`
 - De app vraagt toegang tot je locatie zodra je de kaart opent.
 - Je locatie wordt opgeslagen als je minstens 5 m verplaatst bent, of na 15 seconden. Sta je stil, dan gebeurt dat elke minuut.
 - Onnauwkeurige GPS-uitschieters worden genegeerd en metingen worden gemiddeld als je stilstaat, zodat je niet verspringt als je gsm stilligt.
-- Staan jullie dichter bij elkaar dan de GPS kan meten (meestal 10 tot 15 m, binnen meer), dan toont de app "Vlakbij" in plaats van een pijl. Test de richting dus buiten, met minstens 30 m tussen jullie.
+- Staan jullie dichter bij elkaar dan de GPS kan meten (meestal 10 tot 15 m, binnen meer), dan staat er "Vlakbij" en is er geen pijl bij "Vriend zoeken". Op de radar zie je je vriend wel bewegen, maar de richting is dan niet betrouwbaar. Test de richting dus buiten, met minstens 30 m tussen jullie.
 - Met de knop **Live / Gepauzeerd** op de kaart, of de schakelaar in **Instellingen**, stop je het delen. Je gedeelde locatie wordt dan meteen gewist.
 - Weiger je de toegang, dan toont de kaart een knop naar de instellingen van je gsm.
 
