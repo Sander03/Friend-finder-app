@@ -11,6 +11,7 @@ import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
 import { StyledButton } from '../../src/components/StyledButton';
+import { errorText } from '../../src/lib/errors';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { locale } from '../../src/i18n';
 import { useGroups } from '../../src/state/GroupContext';
@@ -50,7 +51,7 @@ export default function GroupScreen() {
       await leave(user.id);
       router.replace('/');
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('leaveFailed'));
+      setError(errorText(e, 'leaveFailed'));
       setLeaving(false);
     }
   };

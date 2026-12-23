@@ -18,6 +18,13 @@ Nieuw:
 - Instellingen: profielnaam, thema en taal (standaard zoals je gsm), locatie delen, biometrie.
 - Engelse vertaling en een licht thema.
 
+Opgelost:
+- Delen uitzetten in Instellingen wist je locatie nu meteen, in al je groepen. Vrienden zien dat direct.
+- Een verlopen groep blijft niet meer je actieve groep.
+- De app herlaadt niet meer vanzelf als je sessie vernieuwd wordt.
+- Geef je toegang tot je locatie of zet je de GPS aan in de instellingen van je gsm, dan gaat de kaart vanzelf verder.
+- Een knop om opnieuw te proberen als het laden mislukt, en foutmeldingen in de gekozen taal.
+
 Veranderd:
 - Je sessie staat op de gsm versleuteld in de Keychain/Keystore in plaats van in AsyncStorage. Je blijft aangemeld na de update.
 

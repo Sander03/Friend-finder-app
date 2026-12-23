@@ -101,7 +101,25 @@ export async function leaveGroup(memberId: string): Promise<void> {
   if (error !== null) throw new Error(error.message);
 }
 
-export async function shareLocation(
+const REQUEST_TIMEOUT_MS = 10_000;
+let queue: Promise<unknown> = Promise.resolve();
+
+function inOrder(task: (signal: AbortSignal) => Promise<void>): Promise<void> {
+  const run = async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      await task(controller.signal);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  const result = queue.then(run);
+  queue = result.catch(() => {});
+  return result;
+}
+
+export function shareLocation(
   member: { id: string; groupId: string },
   position: { lat: number; lng: number; accuracy: number | null },
   note?: string,
@@ -115,13 +133,23 @@ export async function shareLocation(
     updated_at: new Date().toISOString(),
   };
   if (note !== undefined) row.note = note;
-  const { error } = await supabase.from('locations').upsert(row);
-  if (error !== null) throw new Error(error.message);
+  return inOrder(async (signal) => {
+    const { error } = await supabase.from('locations').upsert(row).abortSignal(signal);
+    if (error !== null) throw new Error(error.message);
+  });
 }
 
-export async function stopSharing(memberId: string): Promise<void> {
-  const { error } = await supabase.from('locations').delete().eq('member_id', memberId);
-  if (error !== null) throw new Error(error.message);
+export function stopSharing(userId: string): Promise<void> {
+  return inOrder(async (signal) => {
+    const mine = await supabase.from('group_members').select('id').eq('user_id', userId).abortSignal(signal);
+    if (mine.error !== null) throw new Error(mine.error.message);
+    const { error } = await supabase
+      .from('locations')
+      .delete()
+      .in('member_id', mine.data.map((row) => row.id as string))
+      .abortSignal(signal);
+    if (error !== null) throw new Error(error.message);
+  });
 }
 
 export function subscribeToGroup(groupId: string, onChange: () => void): () => void {

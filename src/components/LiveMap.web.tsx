@@ -48,8 +48,9 @@ export function LiveMap({ me, members, places, onSelectMember }: LiveMapProps) {
       const m = L.map(element, { zoomControl: false, attributionControl: true }).setView([me.lat, me.lng], 17);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
       }).addTo(m);
+      m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
       L.control.zoom({ position: 'bottomright' }).addTo(m);
       layer.current = L.layerGroup().addTo(m);
       map.current = m;

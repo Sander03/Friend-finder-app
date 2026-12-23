@@ -9,6 +9,7 @@ import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
 import { SegmentedControl } from '../../src/components/SegmentedControl';
 import { StyledButton } from '../../src/components/StyledButton';
+import { errorText } from '../../src/lib/errors';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { useGroups } from '../../src/state/GroupContext';
 import { useT } from '../../src/state/SettingsContext';
@@ -42,7 +43,7 @@ export default function NewGroupScreen() {
       await join(code, user.id);
       router.replace('/map');
     } catch (e) {
-      setJoinError(e instanceof Error ? e.message : t('joinFailed'));
+      setJoinError(errorText(e, 'joinFailed'));
     } finally {
       setJoining(false);
     }
@@ -60,7 +61,7 @@ export default function NewGroupScreen() {
       await create(name.trim(), place.trim(), days, user.id);
       router.replace('/group');
     } catch (e) {
-      setCreateError(e instanceof Error ? e.message : t('createFailed'));
+      setCreateError(errorText(e, 'createFailed'));
     } finally {
       setCreating(false);
     }
@@ -97,12 +98,13 @@ export default function NewGroupScreen() {
             {t('newGroupText')}
           </Text>
         </Stack>
-        <InputField label={t('groupName')} value={name} onChangeText={setName} placeholder={t('groupNamePlaceholder')} testID="new-group-name" />
+        <InputField label={t('groupName')} value={name} onChangeText={setName} placeholder={t('groupNamePlaceholder')} maxLength={40} testID="new-group-name" />
         <InputField
           label={t('where')}
           value={place}
           onChangeText={setPlace}
           placeholder={t('wherePlaceholder')}
+          maxLength={40}
           onSubmitEditing={handleCreate}
           error={createError !== '' ? createError : undefined}
           testID="new-group-place"

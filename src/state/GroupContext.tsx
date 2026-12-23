@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 import { distanceMeters, type LatLng } from '../lib/geo';
+import { errorText } from '../lib/errors';
 import type { Position } from '../lib/location';
+import { pickGroup } from '../lib/sharing';
 import { createGroup, getMembers, getMyGroups, getPlaces, joinGroup, leaveGroup } from '../services/groupService';
 import type { Group, GroupDays, GroupSummary, Member, Place } from '../types/Group';
 
@@ -76,6 +78,7 @@ const GroupContext = createContext<GroupContextValue | null>(null);
 export function GroupProvider({ children }: PropsWithChildren) {
   const [data, setData] = useState<GroupData>(initial);
   const current = useRef<GroupData>(initial);
+  const latestLoad = useRef(0);
 
   const set = useCallback((changes: Partial<GroupData>) => {
     current.current = { ...current.current, ...changes };
@@ -84,15 +87,18 @@ export function GroupProvider({ children }: PropsWithChildren) {
 
   const load = useCallback(
     async (userId: string) => {
+      const thisLoad = ++latestLoad.current;
       set({ status: 'loading', error: null });
       try {
         const [groups, preferred] = await Promise.all([getMyGroups(userId), readCurrentGroup(userId)]);
-        const group = groups.find((g) => g.id === preferred) ?? groups[0] ?? null;
+        if (thisLoad !== latestLoad.current) return;
+        const group = pickGroup(groups, preferred);
         if (group === null) {
           set({ groups, group: null, places: [], members: [], myMemberId: null, myPosition: null, status: 'ready' });
           return;
         }
         const [places, members] = await Promise.all([getPlaces(group.id), getMembers(group.id)]);
+        if (thisLoad !== latestLoad.current) return;
         const me = members.find((m) => m.userId === userId) ?? null;
         set({
           groups,
@@ -104,7 +110,7 @@ export function GroupProvider({ children }: PropsWithChildren) {
           status: 'ready',
         });
       } catch (error) {
-        set({ status: 'error', error: error instanceof Error ? error.message : 'Er ging iets mis' });
+        if (thisLoad === latestLoad.current) set({ status: 'error', error: errorText(error) });
       }
     },
     [set],
@@ -114,7 +120,8 @@ export function GroupProvider({ children }: PropsWithChildren) {
     const { group } = current.current;
     if (group === null) return;
     try {
-      set({ members: await getMembers(group.id) });
+      const members = await getMembers(group.id);
+      if (current.current.group?.id === group.id) set({ members });
     } catch {
     }
   }, [set]);
@@ -163,7 +170,10 @@ export function GroupProvider({ children }: PropsWithChildren) {
     [set],
   );
 
-  const reset = useCallback(() => set(initial), [set]);
+  const reset = useCallback(() => {
+    latestLoad.current += 1;
+    set(initial);
+  }, [set]);
 
   const value = useMemo(
     () => ({ ...data, load, refreshMembers, join, create, select, leave, setRealPosition, reset }),

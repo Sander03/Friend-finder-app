@@ -152,7 +152,7 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 create or replace function public.update_display_name(p_name text)
-returns void language plpgsql security definer set search_path = public as $
+returns void language plpgsql security definer set search_path = public as $$
 declare
   clean text := left(trim(p_name), 30);
 begin
@@ -166,7 +166,7 @@ begin
   update profiles set display_name = clean where id = auth.uid();
   update group_members set display_name = clean where user_id = auth.uid();
 end;
-$;
+$$;
 
 revoke execute on function public.update_display_name(text) from public, anon;
 grant execute on function public.update_display_name(text) to authenticated;
@@ -203,6 +203,8 @@ create view public.group_locations with (security_invoker = on) as
   from public.locations;
 
 alter publication supabase_realtime add table public.locations, public.group_members;
+alter table public.locations replica identity full;
+alter table public.group_members replica identity full;
 
 with g as (
   insert into public.groups (name, event_name, join_code, center_lat, center_lng, ends_at)

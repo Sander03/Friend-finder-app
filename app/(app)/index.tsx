@@ -21,7 +21,7 @@ import type { GroupSummary } from '../../src/types/Group';
 export default function HomeScreen() {
   const t = useT();
   const user = useAuthStore((s) => s.user);
-  const { groups, group, members, myMemberId, status, error, select } = useGroups();
+  const { groups, group, members, myMemberId, status, error, select, load } = useGroups();
 
   const firstName = user?.name.split(' ')[0] ?? '';
   const friends = members.filter((m) => m.id !== myMemberId);
@@ -50,7 +50,11 @@ export default function HomeScreen() {
         {status === 'loading' || status === 'idle' ? (
           <View style={styles.loading}><Spinner size="large" /></View>
         ) : status === 'error' ? (
-          <EmptyState title={t('groupsLoadError')} description={error ?? undefined} />
+          <EmptyState
+            title={t('groupsLoadError')}
+            description={error ?? undefined}
+            action={<StyledButton label={t('retry')} icon="refresh" onPress={() => user !== null && void load(user.id)} testID="retry" />}
+          />
         ) : group === null ? (
           <Card>
             <Stack padding="lg" gap="md" align="center">

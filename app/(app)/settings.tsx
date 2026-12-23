@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Platform, StyleSheet, Switch, View } from 'react-native';
+import { AppState, Platform, StyleSheet, Switch, View } from 'react-native';
 import { goBack, IconButton } from '../../src/components/IconButton';
 import { Avatar } from '../../src/components/primitives/Avatar';
 import { Badge } from '../../src/components/primitives/Badge';
@@ -14,6 +14,7 @@ import { Text } from '../../src/components/primitives/Text';
 import { SegmentedControl } from '../../src/components/SegmentedControl';
 import { StyledButton } from '../../src/components/StyledButton';
 import { authenticate, getBiometricSupport, type BiometricSupport } from '../../src/lib/biometrics';
+import { errorText } from '../../src/lib/errors';
 import { getPermission, openPhoneSettings, requestPermission, type PermissionState } from '../../src/lib/location';
 import { stopSharing } from '../../src/services/groupService';
 import { useGroups } from '../../src/state/GroupContext';
@@ -25,7 +26,7 @@ import { colors, themed } from '../../src/theme';
 export default function SettingsScreen() {
   const t = useT();
   const { user, logout, updateName } = useAuthStore();
-  const { myMemberId, load } = useGroups();
+  const { load } = useGroups();
   const { theme, language, shareLocation, biometricLock, update } = useSettings();
   const unlock = useLockStore((s) => s.unlock);
 
@@ -39,8 +40,15 @@ export default function SettingsScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      void getPermission().then(setPermission);
-      void getBiometricSupport().then(setBiometrics);
+      const refresh = () => {
+        getPermission().then(setPermission).catch(() => {});
+        void getBiometricSupport().then(setBiometrics);
+      };
+      refresh();
+      const appState = AppState.addEventListener('change', (state) => {
+        if (state === 'active') refresh();
+      });
+      return () => appState.remove();
     }, []),
   );
 
@@ -58,7 +66,7 @@ export default function SettingsScreen() {
       await load(user.id);
       setNameSaved(true);
     } catch (e) {
-      setNameError(e instanceof Error ? e.message : t('genericError'));
+      setNameError(errorText(e));
     } finally {
       setSavingName(false);
     }
@@ -81,7 +89,7 @@ export default function SettingsScreen() {
 
   const handleLogout = async () => {
     setLoggingOut(true);
-    if (myMemberId !== null) await stopSharing(myMemberId).catch(() => {});
+    if (user !== null) await stopSharing(user.id).catch(() => {});
     await logout();
     router.replace('/login');
   };
@@ -125,6 +133,7 @@ export default function SettingsScreen() {
                   setNameSaved(false);
                 }}
                 autoCapitalize="words"
+                maxLength={30}
                 onSubmitEditing={handleSaveName}
                 error={nameError !== '' ? nameError : undefined}
                 testID="profile-name"
@@ -227,9 +236,9 @@ export default function SettingsScreen() {
                 <Text size="sm" color={colors.textMuted}>{biometricHint}</Text>
               </View>
               <Switch
-                value={biometricLock && canUseBiometrics}
+                value={biometricLock}
                 onValueChange={(value) => void handleBiometricLock(value)}
-                disabled={!canUseBiometrics}
+                disabled={!canUseBiometrics && !biometricLock}
                 accessibilityLabel={t('biometricLock', { method: biometricName })}
                 trackColor={{ false: colors.borderStrong, true: colors.accent }}
                 thumbColor={Platform.OS === 'android' ? colors.surface : undefined}

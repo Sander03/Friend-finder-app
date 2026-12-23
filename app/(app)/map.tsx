@@ -13,7 +13,7 @@ import { Text } from '../../src/components/primitives/Text';
 import { Radar } from '../../src/components/Radar';
 import { StyledButton } from '../../src/components/StyledButton';
 import { useLocationSharing } from '../../src/hooks/useLocationSharing';
-import { openPhoneSettings } from '../../src/lib/location';
+import { openLocationSettings, openPhoneSettings } from '../../src/lib/location';
 import { shareLocation as uploadLocation } from '../../src/services/groupService';
 import { useGroups } from '../../src/state/GroupContext';
 import { useSettings, useT } from '../../src/state/SettingsContext';
@@ -24,9 +24,9 @@ import type { Member } from '../../src/types/Group';
 export default function MapScreen() {
   const t = useT();
   const user = useAuthStore((s) => s.user);
-  const { group, members, places, myMemberId, myPosition, status, error, refreshMembers } = useGroups();
+  const { group, members, places, myMemberId, myPosition, status, error, refreshMembers, load } = useGroups();
   const { mapView, shareLocation, update } = useSettings();
-  const permission = useLocationSharing(shareLocation);
+  const problem = useLocationSharing(shareLocation);
 
   if (status === 'loading' || status === 'idle') {
     return (
@@ -39,7 +39,12 @@ export default function MapScreen() {
   if (status === 'error') {
     return (
       <Screen>
-        <EmptyState title={t('groupLoadError')} description={error ?? undefined} />
+        <IconButton icon="home-outline" label={t('toHome')} onPress={() => goBack('/')} testID="home-button" />
+        <EmptyState
+          title={t('groupLoadError')}
+          description={error ?? undefined}
+          action={<StyledButton label={t('retry')} icon="refresh" onPress={() => user !== null && void load(user.id)} testID="retry" />}
+        />
       </Screen>
     );
   }
@@ -74,9 +79,11 @@ export default function MapScreen() {
       ? null
       : !shareLocation
         ? t('demoPaused')
-        : permission === 'denied'
+        : problem === 'denied'
           ? t('demoDenied')
-          : t('demoFar');
+          : problem === 'off'
+            ? t('demoOff')
+            : t('demoFar');
 
   return (
     <Screen padding="none" scrollable={false}>
@@ -141,13 +148,18 @@ export default function MapScreen() {
               description={t('pausedText')}
               action={<StyledButton label={t('shareLocation')} icon="navigate" onPress={toggleSharing} testID="resume-sharing" />}
             />
-          ) : permission === 'denied' ? (
+          ) : problem !== null ? (
             <EmptyState
-              title={t('deniedTitle')}
-              description={t('deniedText')}
+              title={problem === 'off' ? t('gpsOffTitle') : t('deniedTitle')}
+              description={problem === 'off' ? t('gpsOffText') : t('deniedText')}
               action={
                 Platform.OS !== 'web' ? (
-                  <StyledButton label={t('openPhoneSettings')} icon="settings-outline" variant="secondary" onPress={openPhoneSettings} />
+                  <StyledButton
+                    label={t('openPhoneSettings')}
+                    icon="settings-outline"
+                    variant="secondary"
+                    onPress={problem === 'off' ? openLocationSettings : openPhoneSettings}
+                  />
                 ) : undefined
               }
             />

@@ -7,6 +7,7 @@ import { Screen } from '../src/components/primitives/Screen';
 import { Stack } from '../src/components/primitives/Stack';
 import { Text } from '../src/components/primitives/Text';
 import { StyledButton } from '../src/components/StyledButton';
+import { errorText } from '../src/lib/errors';
 import { isSupabaseConfigured } from '../src/lib/supabase';
 import { useT } from '../src/state/SettingsContext';
 import { useAuthStore } from '../src/state/useAuthStore';
@@ -51,9 +52,7 @@ export default function LoginScreen() {
               ? t('alreadyRegistered')
               : message.includes('Password should be')
                 ? t('weakPassword')
-                : message !== ''
-            ? message
-            : t('genericError'),
+                : errorText(e),
       );
     }
   };
@@ -83,6 +82,7 @@ export default function LoginScreen() {
               onChangeText={setName}
               placeholder={t('yourNamePlaceholder')}
               autoCapitalize="words"
+              maxLength={30}
               testID="name-input"
             />
           )}

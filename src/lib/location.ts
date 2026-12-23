@@ -7,6 +7,7 @@ import { steadyPosition, type Fix, type Position } from './steadyPosition';
 export type { Position };
 
 export type PermissionState = 'unknown' | 'granted' | 'denied';
+export type LocationProblem = 'denied' | 'off';
 
 export async function getPermission(): Promise<PermissionState> {
   if (Platform.OS === 'web') {
@@ -44,10 +45,24 @@ export function openPhoneSettings(): void {
   if (Platform.OS !== 'web') void Linking.openSettings();
 }
 
+export function openLocationSettings(): void {
+  if (Platform.OS === 'android') Linking.sendIntent('android.settings.LOCATION_SOURCE_SETTINGS').catch(openPhoneSettings);
+  else openPhoneSettings();
+}
+
+export async function canWatchPosition(): Promise<boolean> {
+  try {
+    if ((await getPermission()) !== 'granted') return false;
+    return Platform.OS === 'web' || (await Location.hasServicesEnabledAsync());
+  } catch {
+    return false;
+  }
+}
+
 const OLD_FIX_MS = 15_000;
 const OLD_FIX_ACCURACY_M = 100;
 
-export function watchPosition(onPosition: (position: Position) => void, onDenied: () => void): () => void {
+export function watchPosition(onPosition: (position: Position) => void, onProblem: (problem: LocationProblem) => void): () => void {
   let fix: Fix | null = null;
   const report = (coords: { latitude: number; longitude: number; accuracy: number | null; speed: number | null }) => {
     fix = steadyPosition(fix, { lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy }, coords.speed, Date.now());
@@ -56,13 +71,13 @@ export function watchPosition(onPosition: (position: Position) => void, onDenied
 
   if (Platform.OS === 'web') {
     if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
-      onDenied();
+      onProblem('denied');
       return () => {};
     }
     const id = navigator.geolocation.watchPosition(
       (pos) => report(pos.coords),
       (error) => {
-        if (error.code === error.PERMISSION_DENIED) onDenied();
+        if (error.code === error.PERMISSION_DENIED) onProblem('denied');
       },
       { enableHighAccuracy: true, maximumAge: 5_000 },
     );
@@ -75,7 +90,7 @@ export function watchPosition(onPosition: (position: Position) => void, onDenied
     const { granted } = await Location.requestForegroundPermissionsAsync();
     if (stopped) return;
     if (!granted) {
-      onDenied();
+      onProblem('denied');
       return;
     }
     const sub = await Location.watchPositionAsync(
@@ -88,7 +103,10 @@ export function watchPosition(onPosition: (position: Position) => void, onDenied
     );
     if (stopped) sub.remove();
     else subscription = sub;
-  })().catch(onDenied);
+  })().catch(async () => {
+    const isOn = await Location.hasServicesEnabledAsync().catch(() => true);
+    if (!stopped) onProblem(isOn ? 'denied' : 'off');
+  });
 
   return () => {
     stopped = true;

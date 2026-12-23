@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { useHeading } from '../hooks/useHeading';
 import { isStale, type LatLng } from '../lib/geo';
@@ -15,6 +15,14 @@ export interface LiveMapProps {
   members: Member[];
   places: Place[];
   onSelectMember: (member: Member) => void;
+}
+
+const EXTERNAL_LINK = /^https?:\/\/((www\.)?openstreetmap\.org|leafletjs\.com)/;
+
+function openOutsideMap({ url }: { url: string }): boolean {
+  if (!EXTERNAL_LINK.test(url)) return true;
+  Linking.openURL(url).catch(() => {});
+  return false;
 }
 
 function MapHeading({ webView, ready }: { webView: RefObject<WebView<object> | null>; ready: boolean }) {
@@ -71,6 +79,7 @@ export function LiveMap({ me, members, places, onSelectMember }: LiveMapProps) {
         source={{ html, baseUrl: 'https://friend-finder-app-53z9.vercel.app' }}
         originWhitelist={['*']}
         onMessage={onMessage}
+        onShouldStartLoadWithRequest={openOutsideMap}
         onLoadStart={() => setReady(false)}
         onLoadEnd={() => setReady(true)}
         style={styles.map}

@@ -70,8 +70,8 @@ Waarbenje gebruikt **GPS en de locatiediensten** van je gsm via [`expo-location`
 - Je locatie wordt opgeslagen als je minstens 5 m verplaatst bent, of na 15 seconden. Sta je stil, dan gebeurt dat elke minuut.
 - Onnauwkeurige GPS-uitschieters worden genegeerd en metingen worden gemiddeld als je stilstaat, zodat je niet verspringt als je gsm stilligt.
 - Staan jullie dichter bij elkaar dan de GPS kan meten (meestal 10 tot 15 m, binnen meer), dan staat er "Vlakbij" en is er geen pijl bij "Vriend zoeken". Op de radar zie je je vriend wel bewegen, maar de richting is dan niet betrouwbaar. Test de richting dus buiten, met minstens 30 m tussen jullie.
-- Met de knop **Live / Gepauzeerd** op de kaart, of de schakelaar in **Instellingen**, stop je het delen. Je gedeelde locatie wordt dan meteen gewist.
-- Weiger je de toegang, dan toont de kaart een knop naar de instellingen van je gsm.
+- Met de knop **Live / Gepauzeerd** op de kaart, of de schakelaar in **Instellingen**, stop je het delen. Je gedeelde locatie wordt dan meteen gewist, in al je groepen.
+- Weiger je de toegang, of staat de GPS uit, dan toont de kaart een knop naar de instellingen van je gsm. Zet je het daar aan, dan gaat de kaart vanzelf verder.
 
 ### Zo test je het
 
@@ -161,7 +161,7 @@ Een eigen database opzetten: voer [`supabase/schema.sql`](supabase/schema.sql) u
 | --- | --- | --- |
 | Types | `npm run typecheck` | TypeScript (strict) |
 | Unit tests | `npm test` | [Vitest](https://vitest.dev): afstand en richting, tijd, vertalingen, vergrendeling, veilige opslag (`tests/`) |
-| End-to-end | `npx cypress run` | Aanmelden, kaart, thema, taal en instellingen op het web (`cypress/e2e/`) |
+| End-to-end | `npx cypress run` | Aanmelden, kaart, groepen, locatie wissen, thema, taal en instellingen op het web (`cypress/e2e/`) |
 | Native | Expo Go | De checklists bij de native features hierboven |
 
 Voor Cypress moet de web-app draaien op poort 8081 (`npx expo start --web --port 8081`). De tests die aanmelden, hebben een account nodig:
@@ -290,7 +290,7 @@ Jongeren van 16 tot 30 jaar die in groep op stap gaan: naar een festival, het st
 
 | Probleem | Oplossing |
 | --- | --- |
-| "Failed to fetch" bij aanmelden | Het gratis Supabase-project pauzeert na een week zonder gebruik. Na het wakker worden duurt het een paar minuten voor het weer antwoordt. Probeer het na 2 à 3 minuten opnieuw. |
+| "Geen verbinding" bij aanmelden, terwijl je internet werkt | Het gratis Supabase-project pauzeert na een week zonder gebruik. Na het wakker worden duurt het een paar minuten voor het weer antwoordt. Probeer het na 2 à 3 minuten opnieuw. |
 | Expo Go zegt dat de SDK niet past | Installeer de nieuwste Expo Go; de app gebruikt SDK 58. |
 | De QR-code werkt niet | Start met `npm run tunnel` als je gsm op een ander netwerk zit. |
 | Face ID doet niets in Expo Go | Normaal op een iPhone; test op Android of met een build. |

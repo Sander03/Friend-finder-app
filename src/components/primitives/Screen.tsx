@@ -12,7 +12,7 @@ export function Screen({ children, padding = 'md', scrollable = true }: ScreenPr
   return (
     <SafeAreaView style={styles.safe}>
       {scrollable ? (
-        <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, styles[padding]]}>
+        <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, styles[padding]]} keyboardShouldPersistTaps="handled">
           {children}
         </ScrollView>
       ) : (

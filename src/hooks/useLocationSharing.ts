@@ -1,60 +1,86 @@
 import { useEffect, useRef, useState } from 'react';
-import { distanceMeters, type LatLng } from '../lib/geo';
-import { watchPosition, type PermissionState } from '../lib/location';
-import { shareLocation, stopSharing, subscribeToGroup } from '../services/groupService';
+import { AppState } from 'react-native';
+import { distanceMeters, isExpired, type LatLng } from '../lib/geo';
+import { canWatchPosition, watchPosition, type LocationProblem } from '../lib/location';
+import { shouldUpload, type LastUpload } from '../lib/sharing';
+import { shareLocation, subscribeToGroup } from '../services/groupService';
 import { useGroups } from '../state/GroupContext';
 
-const UPLOAD_EVERY_MS = 15_000;
-const UPLOAD_STILL_EVERY_MS = 60_000;
-const UPLOAD_AFTER_METERS = 5;
+const REFRESH_EVERY_MS = 30_000;
+const CHECK_ACCESS_EVERY_MS = 2_000;
 const MAX_DISTANCE_FROM_DEMO_M = 3000;
 
 const isFarFromDemo = (center: LatLng | null, position: LatLng) =>
   center !== null && distanceMeters(center, position) > MAX_DISTANCE_FROM_DEMO_M;
 
-export function useLocationSharing(enabled: boolean): PermissionState {
+export function useLocationSharing(enabled: boolean): LocationProblem | null {
   const { group, myMemberId, refreshMembers, setRealPosition } = useGroups();
-  const [permission, setPermission] = useState<PermissionState>('unknown');
-  const lastUpload = useRef<{ at: number; lat: number; lng: number } | null>(null);
+  const [problem, setProblem] = useState<LocationProblem | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const lastUpload = useRef<LastUpload | null>(null);
 
   useEffect(() => {
     if (group === null) return;
-    return subscribeToGroup(group.id, () => void refreshMembers());
+    const refresh = () => void refreshMembers();
+    const unsubscribe = subscribeToGroup(group.id, refresh);
+    const timer = setInterval(refresh, REFRESH_EVERY_MS);
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refresh();
+    });
+    return () => {
+      unsubscribe();
+      clearInterval(timer);
+      appState.remove();
+    };
   }, [group, refreshMembers]);
 
   useEffect(() => {
     if (group === null) return;
+    setProblem(null);
     if (!enabled) {
       setRealPosition(null);
       lastUpload.current = null;
-      if (myMemberId !== null) void stopSharing(myMemberId).catch(() => {});
       return;
     }
 
     return watchPosition(
       (position) => {
-        setPermission('granted');
+        setProblem(null);
         setRealPosition(position);
-        if (myMemberId === null || isFarFromDemo(group.center, position)) return;
+        if (myMemberId === null || isFarFromDemo(group.center, position) || isExpired(group.endsAt)) return;
 
-        const last = lastUpload.current;
         const now = Date.now();
-        if (last !== null) {
-          const moved = distanceMeters(last, position);
-          const wait = moved === 0 ? UPLOAD_STILL_EVERY_MS : UPLOAD_EVERY_MS;
-          if (now - last.at < wait && moved < UPLOAD_AFTER_METERS) return;
-        }
-        lastUpload.current = { at: now, lat: position.lat, lng: position.lng };
+        if (!shouldUpload(lastUpload.current, position, now)) return;
+        const upload: LastUpload = { at: now, lat: position.lat, lng: position.lng, failed: false };
+        lastUpload.current = upload;
         shareLocation({ id: myMemberId, groupId: group.id }, position).catch(() => {
-          lastUpload.current = null;
+          upload.failed = true;
         });
       },
-      () => {
-        setPermission('denied');
+      (reason) => {
+        setProblem(reason);
         setRealPosition(null);
       },
     );
-  }, [group, enabled, myMemberId, setRealPosition]);
+  }, [group, enabled, myMemberId, setRealPosition, attempt]);
 
-  return permission;
+  useEffect(() => {
+    if (problem === null) return;
+    let wasBlocked = false;
+    let stopped = false;
+    const check = async () => {
+      const possible = await canWatchPosition();
+      if (stopped) return;
+      if (!possible) wasBlocked = true;
+      else if (wasBlocked) setAttempt((n) => n + 1);
+    };
+    void check();
+    const timer = setInterval(() => void check(), CHECK_ACCESS_EVERY_MS);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [problem]);
+
+  return problem;
 }
