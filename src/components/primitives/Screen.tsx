@@ -1,4 +1,4 @@
-import { ScrollView, View, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing, themed } from '../../theme';
 
@@ -11,13 +11,15 @@ interface ScreenProps {
 export function Screen({ children, padding = 'md', scrollable = true }: ScreenProps) {
   return (
     <SafeAreaView style={styles.safe}>
-      {scrollable ? (
-        <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, styles[padding]]} keyboardShouldPersistTaps="handled">
-          {children}
-        </ScrollView>
-      ) : (
-        <View style={[styles.container, styles[padding]]}>{children}</View>
-      )}
+      <KeyboardAvoidingView style={styles.scroll} behavior="padding" enabled={Platform.OS !== 'web'}>
+        {scrollable ? (
+          <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, styles[padding]]} keyboardShouldPersistTaps="handled">
+            {children}
+          </ScrollView>
+        ) : (
+          <View style={[styles.container, styles[padding]]}>{children}</View>
+        )}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

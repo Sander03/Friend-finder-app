@@ -59,6 +59,12 @@
       "typedRoutes": true
     },
     "backgroundColor": "#0E0F13",
-    "icon": "./assets/icon.png"
+    "icon": "./assets/icon.png",
+    "extra": {
+      "eas": {
+        "projectId": "7f984586-3d2a-484b-b278-927779dfee88"
+      }
+    },
+    "owner": "sanderhn"
   }
 }

@@ -59,6 +59,11 @@ export async function canWatchPosition(): Promise<boolean> {
   }
 }
 
+export async function isLocationOff(): Promise<boolean> {
+  if (Platform.OS === 'web') return false;
+  return !(await Location.hasServicesEnabledAsync().catch(() => true));
+}
+
 const OLD_FIX_MS = 15_000;
 const OLD_FIX_ACCURACY_M = 100;
 
@@ -104,8 +109,8 @@ export function watchPosition(onPosition: (position: Position) => void, onProble
     if (stopped) sub.remove();
     else subscription = sub;
   })().catch(async () => {
-    const isOn = await Location.hasServicesEnabledAsync().catch(() => true);
-    if (!stopped) onProblem(isOn ? 'denied' : 'off');
+    const isOff = await isLocationOff();
+    if (!stopped) onProblem(isOff ? 'off' : 'denied');
   });
 
   return () => {

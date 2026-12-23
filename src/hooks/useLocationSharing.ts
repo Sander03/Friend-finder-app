@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { distanceMeters, isExpired, type LatLng } from '../lib/geo';
-import { canWatchPosition, watchPosition, type LocationProblem } from '../lib/location';
+import { canWatchPosition, isLocationOff, watchPosition, type LocationProblem } from '../lib/location';
 import { shouldUpload, type LastUpload } from '../lib/sharing';
 import { shareLocation, subscribeToGroup } from '../services/groupService';
 import { useGroups } from '../state/GroupContext';
@@ -63,6 +63,20 @@ export function useLocationSharing(enabled: boolean): LocationProblem | null {
       },
     );
   }, [group, enabled, myMemberId, setRealPosition, attempt]);
+
+  useEffect(() => {
+    if (group === null || !enabled || problem !== null) return;
+    let stopped = false;
+    const timer = setInterval(async () => {
+      if (!(await isLocationOff()) || stopped) return;
+      setProblem('off');
+      setRealPosition(null);
+    }, CHECK_ACCESS_EVERY_MS);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [group, enabled, problem, setRealPosition]);
 
   useEffect(() => {
     if (problem === null) return;

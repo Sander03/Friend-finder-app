@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { FriendRow } from '../../src/components/FriendRow';
 import { goBack, IconButton } from '../../src/components/IconButton';
 import { LiveMap } from '../../src/components/LiveMap';
@@ -12,6 +12,7 @@ import { Spinner } from '../../src/components/primitives/Spinner';
 import { Text } from '../../src/components/primitives/Text';
 import { Radar } from '../../src/components/Radar';
 import { StyledButton } from '../../src/components/StyledButton';
+import { useKeyboardOpen } from '../../src/hooks/useKeyboardOpen';
 import { useLocationSharing } from '../../src/hooks/useLocationSharing';
 import { openLocationSettings, openPhoneSettings } from '../../src/lib/location';
 import { shareLocation as uploadLocation } from '../../src/services/groupService';
@@ -27,6 +28,7 @@ export default function MapScreen() {
   const { group, members, places, myMemberId, myPosition, status, error, refreshMembers, load } = useGroups();
   const { mapView, shareLocation, update } = useSettings();
   const problem = useLocationSharing(shareLocation);
+  const typing = useKeyboardOpen();
 
   if (status === 'loading' || status === 'idle') {
     return (
@@ -87,7 +89,7 @@ export default function MapScreen() {
 
   return (
     <Screen padding="none" scrollable={false}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={{ flex: 1 }}>
         <View style={styles.header}>
           <IconButton icon="home-outline" label={t('toHome')} onPress={() => goBack('/')} testID="home-button" />
           <View style={{ flex: 1 }}>
@@ -106,7 +108,7 @@ export default function MapScreen() {
           <IconButton icon="people-outline" label={t('groupAndInvite')} onPress={() => router.push('/group')} testID="group-button" />
         </View>
 
-        {demoNotice !== null && (
+        {demoNotice !== null && !typing && (
           <View style={styles.notice}>
             <Icon name="information-circle-outline" size={18} color={colors.warning} />
             <View style={{ flex: 1 }}>
@@ -115,7 +117,7 @@ export default function MapScreen() {
           </View>
         )}
 
-        {myPosition !== null && (
+        {myPosition !== null && !typing && (
           <View style={styles.switch} accessibilityRole="tablist">
             {(['radar', 'map'] as const).map((view) => (
               <Pressable
@@ -135,7 +137,7 @@ export default function MapScreen() {
           </View>
         )}
 
-        <View style={styles.radar}>
+        <View style={[styles.radar, typing && styles.hidden]}>
           {myPosition !== null ? (
             mapView === 'map' ? (
               <LiveMap me={myPosition} members={friends} places={places} onSelectMember={openFriend} />
@@ -171,7 +173,7 @@ export default function MapScreen() {
           )}
         </View>
 
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, typing && styles.sheetTyping]}>
           <View style={styles.sheetHeader}>
             <Text size="lg" weight="bold" display>{t('friends')}</Text>
             <Text size="sm" color={colors.textMuted}>{t('liveOf', { live, total: friends.length })}</Text>
@@ -197,7 +199,7 @@ export default function MapScreen() {
             ))}
           </ScrollView>
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Screen>
   );
 }
@@ -233,6 +235,7 @@ const styles = themed(() => StyleSheet.create({
   switchItem: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 14, borderRadius: radius.pill },
   switchActive: { backgroundColor: colors.accent },
   radar: { flex: 1, minHeight: 280, padding: 8, alignItems: 'center', justifyContent: 'center' },
+  hidden: { display: 'none' },
   finding: { alignItems: 'center', gap: 12 },
   sheet: {
     maxHeight: '40%',
@@ -246,6 +249,7 @@ const styles = themed(() => StyleSheet.create({
     borderTopWidth: 1,
     borderColor: colors.border,
   },
+  sheetTyping: { maxHeight: '100%', flexShrink: 1, marginTop: 'auto' },
   sheetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 4 },
   list: { flexGrow: 0, borderRadius: radius.sm },
 }));
