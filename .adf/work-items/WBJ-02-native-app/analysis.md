@@ -57,7 +57,7 @@ Pushmeldingen, camera, Bluetooth, contacten en agenda (opties uit de opdracht di
 | Entiteit | Doel | Belangrijkste velden | Regels |
 | --- | --- | --- | --- |
 | Profiel | Naam van een gebruiker | `id`, `display_name` | Naam niet leeg, max. 30 tekens |
-| Groep | Afspraak voor een dag | `name`, `place`, `code`, `expires_at`, `is_demo` | Code van 6 tekens; een nieuwe groep vervalt na 24 uur |
+| Groep | Afspraak voor een dag | `name`, `place`, `code`, `expires_at`, `is_demo` | Code van 6 tekens; een nieuwe groep vervalt na 1, 3 of 7 dagen (standaard 1) |
 | Plek | Herkenningspunt in een groep | `name`, `lat`, `lng` | Alleen in de demo-groep |
 | Groepslid | Koppeling gebruiker–groep | `display_name`, `color` | Eén lid per gebruiker per groep |
 | Locatie | Laatst gedeelde positie | `lat`, `lng`, `accuracy`, `note`, `updated_at` | Alleen zichtbaar voor leden van een levende groep; beschrijving max. 120 tekens |
@@ -86,7 +86,7 @@ Groep maken (naam, optioneel plek), meedoen met een code, wisselen, verlaten met
 ### FC-4 Live locatie via GPS (R-04, R-07)
 
 - De app vraagt toegang tot de locatie als je de kaart opent, met uitleg.
-- Met toegang: je echte positie, gedeeld met je actieve groep, maximaal elke 15 s of na 10 m. Vrienden verschijnen live (Realtime).
+- Met toegang: je echte positie, gedeeld met je actieve groep, maximaal elke 15 s of na 5 m. Vrienden verschijnen live (Realtime).
 - Zonder toegang: uitleg en een knop naar de instellingen van de gsm.
 - Pauzeren wist je gedeelde locatie.
 - Demo-groep: verder dan 3 km van het terrein? Dan sta je op een vaste plek en wordt je echte locatie niet gedeeld.

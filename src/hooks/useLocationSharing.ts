@@ -5,7 +5,8 @@ import { shareLocation, stopSharing, subscribeToGroup } from '../services/groupS
 import { useGroups } from '../state/GroupContext';
 
 const UPLOAD_EVERY_MS = 15_000;
-const UPLOAD_AFTER_METERS = 10;
+const UPLOAD_STILL_EVERY_MS = 60_000;
+const UPLOAD_AFTER_METERS = 5;
 const MAX_DISTANCE_FROM_DEMO_M = 3000;
 
 const isFarFromDemo = (center: LatLng | null, position: LatLng) =>
@@ -38,8 +39,10 @@ export function useLocationSharing(enabled: boolean): PermissionState {
 
         const last = lastUpload.current;
         const now = Date.now();
-        if (last !== null && now - last.at < UPLOAD_EVERY_MS && distanceMeters(last, position) < UPLOAD_AFTER_METERS) {
-          return;
+        if (last !== null) {
+          const moved = distanceMeters(last, position);
+          const wait = moved === 0 ? UPLOAD_STILL_EVERY_MS : UPLOAD_EVERY_MS;
+          if (now - last.at < wait && moved < UPLOAD_AFTER_METERS) return;
         }
         lastUpload.current = { at: now, lat: position.lat, lng: position.lng };
         shareLocation({ id: myMemberId, groupId: group.id }, position).catch(() => {

@@ -97,7 +97,7 @@ begin
 end;
 $$;
 
-create or replace function public.create_group(p_name text, p_place text default '')
+create or replace function public.create_group(p_name text, p_place text default '', p_days int default 1)
 returns uuid language plpgsql security definer set search_path = public as $$
 declare
   gid uuid;
@@ -109,6 +109,9 @@ begin
   if char_length(trim(coalesce(p_name, ''))) not between 1 and 40 then
     raise exception 'Geef je groep een naam (max. 40 tekens)';
   end if;
+  if p_days is null or p_days not in (1, 3, 7) then
+    raise exception 'Kies 1 dag, 3 dagen of 1 week';
+  end if;
 
   loop
     select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + floor(random() * 32)::int, 1), '')
@@ -117,7 +120,7 @@ begin
   end loop;
 
   insert into groups (name, event_name, join_code, ends_at)
-  values (trim(p_name), left(trim(coalesce(p_place, '')), 40), code, now() + interval '24 hours')
+  values (trim(p_name), left(trim(coalesce(p_place, '')), 40), code, now() + make_interval(days => p_days))
   returning id into gid;
 
   insert into group_members (group_id, user_id, display_name, color)

@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import { distanceMeters, type LatLng } from '../lib/geo';
 import type { Position } from '../lib/location';
 import { createGroup, getMembers, getMyGroups, getPlaces, joinGroup, leaveGroup } from '../services/groupService';
-import type { Group, GroupSummary, Member, Place } from '../types/Group';
+import type { Group, GroupDays, GroupSummary, Member, Place } from '../types/Group';
 
 const MAX_DISTANCE_FROM_DEMO_M = 3000;
 
@@ -45,7 +45,7 @@ interface GroupContextValue extends GroupData {
   load: (userId: string) => Promise<void>;
   refreshMembers: () => Promise<void>;
   join: (code: string, userId: string) => Promise<void>;
-  create: (name: string, place: string, userId: string) => Promise<void>;
+  create: (name: string, place: string, days: GroupDays, userId: string) => Promise<void>;
   select: (groupId: string, userId: string) => Promise<void>;
   leave: (userId: string) => Promise<void>;
   setRealPosition: (position: Position | null) => void;
@@ -128,8 +128,8 @@ export function GroupProvider({ children }: PropsWithChildren) {
   );
 
   const create = useCallback(
-    async (name: string, place: string, userId: string) => {
-      await saveCurrentGroup(userId, await createGroup(name, place));
+    async (name: string, place: string, days: GroupDays, userId: string) => {
+      await saveCurrentGroup(userId, await createGroup(name, place, days));
       await load(userId);
     },
     [load],
@@ -156,7 +156,10 @@ export function GroupProvider({ children }: PropsWithChildren) {
   );
 
   const setRealPosition = useCallback(
-    (position: Position | null) => set({ realPosition: position, myPosition: positionFor(current.current.group, position) }),
+    (position: Position | null) => {
+      if (position !== null && position === current.current.realPosition) return;
+      set({ realPosition: position, myPosition: positionFor(current.current.group, position) });
+    },
     [set],
   );
 

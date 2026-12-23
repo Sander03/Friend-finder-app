@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { setLanguage, t } from '../src/i18n';
 import {
+  angleBetween,
   bearingDegrees,
   compassWord,
   distanceMeters,
@@ -8,7 +9,9 @@ import {
   isExpired,
   isStale,
   nearest,
+  radarRange,
   rotateToHeading,
+  smoothHeading,
   timeAgo,
   timeLeft,
 } from '../src/lib/geo';
@@ -46,6 +49,21 @@ describe('bearingDegrees en compassWord', () => {
   });
 });
 
+describe('radarRange', () => {
+  it('toont minstens 80 m, ook zonder vrienden', () => {
+    expect(radarRange([])).toBe(80);
+    expect(radarRange([10])).toBe(80);
+  });
+
+  it('laat ruimte tussen de verste vriend en de rand', () => {
+    expect(radarRange([20, 95])).toBe(200);
+  });
+
+  it('groeit mee voor heel verre vrienden', () => {
+    expect(radarRange([200_000])).toBeCloseTo(260_000);
+  });
+});
+
 describe('rotateToHeading', () => {
   const east = { east: 100, north: 0 };
 
@@ -63,6 +81,56 @@ describe('rotateToHeading', () => {
     const { right, ahead } = rotateToHeading(east, 180);
     expect(right).toBeCloseTo(-100);
     expect(ahead).toBeCloseTo(0);
+  });
+});
+
+describe('smoothHeading', () => {
+  const FRAME_MS = 16;
+
+  it('neemt de kortste weg langs het noorden', () => {
+    expect(angleBetween(350, 10)).toBe(20);
+    expect(angleBetween(10, 350)).toBe(-20);
+    const next = smoothHeading(359, 9, FRAME_MS);
+    expect(Math.abs(angleBetween(359, next))).toBeLessThan(5);
+  });
+
+  it('dempt trillingen als je stilstaat', () => {
+    let heading = 90;
+    let largest = 0;
+    for (let frame = 0; frame < 600; frame++) {
+      const noisy = 90 + (Math.floor(frame / 3) % 2 === 0 ? 5 : -5);
+      heading = smoothHeading(heading, noisy, FRAME_MS);
+      largest = Math.max(largest, Math.abs(angleBetween(90, heading)));
+    }
+    expect(largest).toBeLessThan(1);
+  });
+
+  it('volgt een kwartslag binnen een halve seconde', () => {
+    let heading = 0;
+    for (let ms = 0; ms < 500; ms += FRAME_MS) heading = smoothHeading(heading, 90, FRAME_MS);
+    expect(Math.abs(angleBetween(heading, 90))).toBeLessThan(10);
+  });
+
+  it('draait vloeiend als het kompas maar 5 keer per seconde meet', () => {
+    let heading = 0;
+    let largestStep = 0;
+    for (let frame = 0; frame < 180; frame++) {
+      const measured = Math.floor(frame / 12) * 12 * FRAME_MS * 0.09;
+      const next = smoothHeading(heading, measured % 360, FRAME_MS);
+      largestStep = Math.max(largestStep, Math.abs(angleBetween(heading, next)));
+      heading = next;
+    }
+    expect(largestStep).toBeLessThan(4);
+  });
+
+  it('blijft dicht bij als je vlot ronddraait', () => {
+    let heading = 0;
+    let turned = 0;
+    for (let ms = 0; ms < 3000; ms += FRAME_MS) {
+      turned += (90 * FRAME_MS) / 1000;
+      heading = smoothHeading(heading, turned % 360, FRAME_MS);
+    }
+    expect(Math.abs(angleBetween(heading, turned))).toBeLessThan(20);
   });
 });
 

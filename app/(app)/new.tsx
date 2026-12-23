@@ -7,11 +7,13 @@ import { InputField } from '../../src/components/primitives/InputField';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
+import { SegmentedControl } from '../../src/components/SegmentedControl';
 import { StyledButton } from '../../src/components/StyledButton';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { useGroups } from '../../src/state/GroupContext';
 import { useT } from '../../src/state/SettingsContext';
 import { colors } from '../../src/theme';
+import type { GroupDays } from '../../src/types/Group';
 
 export default function NewGroupScreen() {
   const t = useT();
@@ -24,6 +26,7 @@ export default function NewGroupScreen() {
   const [joining, setJoining] = useState(false);
   const [name, setName] = useState('');
   const [place, setPlace] = useState('');
+  const [days, setDays] = useState<GroupDays>(1);
   const [createError, setCreateError] = useState('');
   const [creating, setCreating] = useState(false);
 
@@ -54,7 +57,7 @@ export default function NewGroupScreen() {
     setCreateError('');
     setCreating(true);
     try {
-      await create(name.trim(), place.trim(), user.id);
+      await create(name.trim(), place.trim(), days, user.id);
       router.replace('/group');
     } catch (e) {
       setCreateError(e instanceof Error ? e.message : t('createFailed'));
@@ -64,10 +67,10 @@ export default function NewGroupScreen() {
   };
 
   const joinCard = (
-    <Card key="join">
+    <Card>
       <Stack padding="md" gap="md">
         <Stack gap="sm">
-          <Text size="lg" weight="bold" display>{t('joinWithCode')}</Text>
+          {mode === undefined && <Text size="lg" weight="bold" display>{t('joinWithCode')}</Text>}
           <Text size="sm" color={colors.textMuted}>{t('joinWithCodeText')}</Text>
         </Stack>
         <InputField
@@ -86,10 +89,10 @@ export default function NewGroupScreen() {
   );
 
   const createCard = (
-    <Card key="create">
+    <Card>
       <Stack padding="md" gap="md">
         <Stack gap="sm">
-          <Text size="lg" weight="bold" display>{t('newGroup')}</Text>
+          {mode === undefined && <Text size="lg" weight="bold" display>{t('newGroup')}</Text>}
           <Text size="sm" color={colors.textMuted}>
             {t('newGroupText')}
           </Text>
@@ -104,19 +107,36 @@ export default function NewGroupScreen() {
           error={createError !== '' ? createError : undefined}
           testID="new-group-place"
         />
+        <Stack gap="sm">
+          <Text size="sm" weight="medium">{t('duration')}</Text>
+          <SegmentedControl
+            value={String(days)}
+            onChange={(value) => setDays(Number(value) as GroupDays)}
+            options={[
+              { value: '1', label: t('oneDay') },
+              { value: '3', label: t('threeDays') },
+              { value: '7', label: t('oneWeek') },
+            ]}
+            testID="group-duration"
+          />
+          <Text size="sm" color={colors.textMuted}>{t('durationHint')}</Text>
+        </Stack>
         <StyledButton label={t('createGroup')} icon="add" onPress={handleCreate} isLoading={creating} testID="create-group" />
       </Stack>
     </Card>
   );
+
+  const title = mode === 'join' ? t('enterCode') : mode === 'create' ? t('newGroup') : t('addGroup');
 
   return (
     <Screen padding="md">
       <Stack gap="lg">
         <View style={styles.top}>
           <IconButton icon="chevron-back" label={t('back')} onPress={() => goBack('/')} testID="back-button" />
-          <Text size="xl" weight="bold" display>{t('addGroup')}</Text>
+          <Text size="xl" weight="bold" display>{title}</Text>
         </View>
-        {mode === 'join' ? [joinCard, createCard] : [createCard, joinCard]}
+        {mode !== 'join' && createCard}
+        {mode !== 'create' && joinCard}
       </Stack>
     </Screen>
   );

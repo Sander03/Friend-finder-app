@@ -102,7 +102,7 @@ export default function HomeScreen() {
         )}
 
         <View style={styles.actions}>
-          <QuickAction icon="add-circle-outline" label={t('newGroup')} onPress={() => router.push('/new')} testID="new-group" />
+          <QuickAction icon="add-circle-outline" label={t('newGroup')} onPress={() => router.push({ pathname: '/new', params: { mode: 'create' } })} testID="new-group" />
           <QuickAction icon="keypad-outline" label={t('enterCode')} onPress={() => router.push({ pathname: '/new', params: { mode: 'join' } })} testID="join-group" />
           <QuickAction
             icon="share-social-outline"

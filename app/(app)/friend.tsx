@@ -11,7 +11,7 @@ import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
 import { StyledButton } from '../../src/components/StyledButton';
-import { bearingDegrees, compassWord, distanceMeters, formatDistance, timeAgo } from '../../src/lib/geo';
+import { bearingDegrees, compassWord, distanceMeters, formatDistance, isNearby, timeAgo } from '../../src/lib/geo';
 import { useGroups } from '../../src/state/GroupContext';
 import { useT } from '../../src/state/SettingsContext';
 import { colors, themed } from '../../src/theme';
@@ -56,6 +56,7 @@ export default function FriendScreen() {
   const loc = member.location;
   const meters = distanceMeters(me, loc);
   const bearing = bearingDegrees(me, loc);
+  const nearby = isNearby(meters, me.accuracy, loc.accuracy);
   const label = placeLabel(loc, places);
 
   return (
@@ -70,11 +71,11 @@ export default function FriendScreen() {
           <Avatar name={member.name} color={member.color} />
         </View>
 
-        <DirectionDial bearing={bearing} color={member.color} />
+        <DirectionDial bearing={nearby ? null : bearing} color={member.color} />
 
         <Stack gap="sm" align="center">
-          <Text size="xxl" weight="bold" display testID="distance">{formatDistance(meters)}</Text>
-          <Text weight="medium" align="center">{t('heading', { direction: compassWord(bearing) })}</Text>
+          <Text size="xxl" weight="bold" display testID="distance">{nearby ? t('nearby') : formatDistance(meters)}</Text>
+          <Text weight="medium" align="center">{nearby ? t('nearbyText') : t('heading', { direction: compassWord(bearing) })}</Text>
           {label !== null && <Text color={colors.textMuted} align="center">{label}</Text>}
           {loc.accuracy !== null && (
             <View style={{ alignSelf: 'center' }}>

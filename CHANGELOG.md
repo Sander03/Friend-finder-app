@@ -7,8 +7,13 @@ Waarbenje volgt [semantische versies](https://semver.org/): MAJOR.MINOR.PATCH.
 Nieuw:
 - Native app voor Android en iOS (Expo SDK 58), te testen in Expo Go of als APK.
 - Je echte GPS-locatie delen met je groep; vrienden live op de radar of op een straatkaart (Leaflet in een WebView, ook op de gsm).
-- De radar en de pijl naar je vriend draaien mee met het kompas van je gsm.
+- De radar en de pijl naar je vriend draaien mee met het kompas van je gsm; een pijl bij jezelf toont je kijkrichting op de radar en de kaart.
+- Vernieuwde radar: kompasrand met windstreken, afstandsringen, een lichtbundel in je kijkrichting en de afstand bij elke vriend.
+- Je locatie verspringt niet meer door GPS-ruis als je gsm stilligt.
+- Op Android klopt de kijkrichting ook als je de gsm rechtop houdt (bewegingssensoren via `expo-sensors`).
+- Vrienden die te dichtbij zijn voor een betrouwbare GPS-richting, staan als "Vlakbij" op de radar en bij "Vriend zoeken".
 - Rij "Jij" op de kaart: zeg in een paar woorden waar je staat.
+- Kies bij een nieuwe groep hoelang ze bestaat: 1 dag, 3 dagen of 1 week.
 - Ontgrendelen met vingerafdruk of Face ID.
 - Instellingen: profielnaam, thema en taal (standaard zoals je gsm), locatie delen, biometrie.
 - Engelse vertaling en een licht thema.

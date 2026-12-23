@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { distanceMeters, formatDistance, isStale, nearest, timeAgo, type LatLng } from '../lib/geo';
+import { distanceMeters, formatDistance, isNearby, isStale, nearest, timeAgo, type LatLng } from '../lib/geo';
 import { t } from '../i18n';
 import { colors, themed } from '../theme';
 import type { Member, Place } from '../types/Group';
@@ -9,7 +9,7 @@ import { Text } from './primitives/Text';
 
 interface FriendRowProps {
   member: Member;
-  me: LatLng | null;
+  me: (LatLng & { accuracy: number | null }) | null;
   places: Place[];
   onPress: () => void;
 }
@@ -26,7 +26,9 @@ export function FriendRow({ member, me, places, onPress }: FriendRowProps) {
   const label = loc !== null ? placeLabel(loc, places) : null;
   const status =
     loc === null ? t('notSharing') : label !== null ? `${label} · ${timeAgo(loc.updatedAt)}` : t('seen', { time: timeAgo(loc.updatedAt) });
-  const distance = loc !== null && me !== null ? formatDistance(distanceMeters(me, loc)) : '–';
+  const meters = loc !== null && me !== null ? distanceMeters(me, loc) : null;
+  const nearby = loc !== null && me !== null && meters !== null && isNearby(meters, me.accuracy, loc.accuracy);
+  const distance = meters === null ? '–' : nearby ? t('nearby') : formatDistance(meters);
 
   return (
     <Pressable

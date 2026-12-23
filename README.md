@@ -34,7 +34,7 @@
 
 ## Over het project
 
-Op een festival, in een vol park of op een druk strand raak je je vrienden snel kwijt. **Waarbenje** toont je vrienden live op een plattegrond rond jou, met de afstand en de richting. Je maakt een groep, deelt de code en iedereen in de groep ziet elkaar. Een groep stopt automatisch na 24 uur.
+Op een festival, in een vol park of op een druk strand raak je je vrienden snel kwijt. **Waarbenje** toont je vrienden live op een plattegrond rond jou, met de afstand en de richting. Je maakt een groep, deelt de code en iedereen in de groep ziet elkaar. Een groep stopt automatisch na 1 dag, 3 dagen of 1 week: dat kies je als je ze maakt.
 
 | Scherm | Wat het doet |
 | --- | --- |
@@ -44,7 +44,8 @@ Op een festival, in een vol park of op een druk strand raak je je vrienden snel 
 | **Vriend zoeken** | Pijl naar je vriend die op de gsm meedraait met het kompas, de afstand en de GPS-nauwkeurigheid. |
 | **Flash** | Je scherm knippert in een felle kleur, zodat je vriend je ziet. |
 | **Groep** | Groepscode en leden bekijken, groep verlaten. |
-| **Groep toevoegen** | Een groep maken of meedoen met een code. |
+| **Nieuwe groep** | Een groep maken, met een duur van 1 dag, 3 dagen of 1 week. |
+| **Code invoeren** | Meedoen met een groep van je vrienden. |
 | **Instellingen** | Profiel (naam), thema, taal, locatie delen, ontgrendelen met vingerafdruk of Face ID, privacy en afmelden. |
 | **Vergrendeld** | Verschijnt als ontgrendelen met vingerafdruk of Face ID aan staat. |
 
@@ -66,7 +67,9 @@ Dit account zit in de demo-groep **De Bende** (code `BENDE1`) met vier vrienden.
 Waarbenje gebruikt **GPS en de locatiediensten** van je gsm via [`expo-location`](https://docs.expo.dev/versions/latest/sdk/location/). Je echte locatie wordt live gedeeld met de leden van je actieve groep, en je vrienden verschijnen live op je kaart.
 
 - De app vraagt toegang tot je locatie zodra je de kaart opent.
-- Je locatie wordt opgeslagen als je minstens 10 m verplaatst bent, of na 15 seconden.
+- Je locatie wordt opgeslagen als je minstens 5 m verplaatst bent, of na 15 seconden. Sta je stil, dan gebeurt dat elke minuut.
+- Onnauwkeurige GPS-uitschieters worden genegeerd en metingen worden gemiddeld als je stilstaat, zodat je niet verspringt als je gsm stilligt.
+- Staan jullie dichter bij elkaar dan de GPS kan meten (meestal 10 tot 15 m, binnen meer), dan toont de app "Vlakbij" in plaats van een pijl. Test de richting dus buiten, met minstens 30 m tussen jullie.
 - Met de knop **Live / Gepauzeerd** op de kaart, of de schakelaar in **Instellingen**, stop je het delen. Je gedeelde locatie wordt dan meteen gewist.
 - Weiger je de toegang, dan toont de kaart een knop naar de instellingen van je gsm.
 
@@ -79,7 +82,7 @@ Je hebt twee accounts nodig, op twee toestellen of op één gsm en de webversie.
 3. Open de kaart en tik op **Toestaan** als je gsm toegang tot je locatie vraagt. Bovenaan staat **Live**, en jij staat in het midden van de radar.
 4. Op het tweede toestel: maak een account, tik op **Code invoeren**, vul de code in en open de kaart.
 5. Je ziet elkaar nu op de radar, met de afstand. Tik bovenaan op **Kaart** om elkaar op een straatkaart te zien. Wandel een stukje: de afstand verandert binnen enkele seconden.
-6. Tik op je vriend: de pijl wijst naar hem en je ziet de GPS-nauwkeurigheid (bv. "GPS ± 8 m"). Hou je gsm plat en draai rond: de radar en de pijl draaien mee met het kompas.
+6. Tik op je vriend: de pijl wijst naar hem en je ziet de GPS-nauwkeurigheid (bv. "GPS ± 8 m"). Draai rond: de radar en de pijl draaien mee met het kompas, of je de gsm nu plat of rechtop houdt. Op de straatkaart blijft het noorden altijd bovenaan.
 7. Tik op de rij **Jij** bovenaan de lijst, schrijf waar je bent (bv. "Bij de ingang") en tik op **Opslaan**. Op het andere toestel staat die tekst bij "Bericht van ..." als je vriend jou zoekt.
 8. Tik op **Live** om te pauzeren: op het andere toestel staat bij jou nu "Deelt geen locatie".
 9. Ga naar **Instellingen > Locatie**: daar zie je of de toegang tot je locatie is toegestaan.
@@ -253,7 +256,7 @@ Jongeren van 16 tot 30 jaar die in groep op stap gaan: naar een festival, het st
 
 - [x] Aanmelden, groepen maken en meedoen met een code
 - [x] Radar met je vrienden, vriend zoeken met richting en afstand, flash-scherm
-- [x] Groep stopt automatisch na 24 uur
+- [x] Groep stopt automatisch
 - [x] Installeerbaar als PWA
 
 **Fase 2: native app (deze versie)**
@@ -261,6 +264,7 @@ Jongeren van 16 tot 30 jaar die in groep op stap gaan: naar een festival, het st
 - [x] Je echte locatie live delen via GPS
 - [x] Thema en taal overnemen van je gsm, of zelf kiezen
 - [x] Profiel aanpassen
+- [x] Kiezen hoelang een groep bestaat
 - [x] Jezelf zien op de kaart en zeggen waar je bent
 - [x] Ontgrendelen met vingerafdruk of Face ID
 - [x] Je sessie versleuteld bewaard op je gsm

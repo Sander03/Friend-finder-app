@@ -25,6 +25,13 @@ export function bearingDegrees(a: LatLng, b: LatLng): number {
   return (toDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
+const NEARBY_M = 10;
+const NEARBY_PER_ACCURACY = 1.5;
+
+export function isNearby(meters: number, myAccuracy: number | null, friendAccuracy: number | null): boolean {
+  return meters < Math.max(NEARBY_M, Math.hypot(myAccuracy ?? 0, friendAccuracy ?? 0) * NEARBY_PER_ACCURACY);
+}
+
 const DIRECTIONS: TranslationKey[] = ['north', 'northEast', 'east', 'southEast', 'south', 'southWest', 'west', 'northWest'];
 
 export function compassWord(bearing: number): string {
@@ -49,6 +56,34 @@ export function rotateToHeading(offset: { east: number; north: number }, heading
     right: offset.east * Math.cos(h) - offset.north * Math.sin(h),
     ahead: offset.east * Math.sin(h) + offset.north * Math.cos(h),
   };
+}
+
+const RADAR_RANGES_M = [80, 100, 200, 400, 600, 1000, 1600, 2000, 4000, 6000, 10_000, 20_000, 40_000, 100_000];
+const EDGE_MARGIN = 1.3;
+
+export function radarRange(distances: number[]): number {
+  const needed = Math.max(0, ...distances) * EDGE_MARGIN;
+  return RADAR_RANGES_M.find((range) => range >= needed) ?? needed;
+}
+
+export function angleBetween(from: number, to: number): number {
+  return ((((to - from) % 360) + 540) % 360) - 180;
+}
+
+export function headingFromMotion({ alpha, beta, gamma }: { alpha: number; beta: number; gamma: number }): number {
+  const correction = Math.atan2(-Math.sin(beta) * Math.sin(gamma), Math.cos(gamma));
+  return (toDeg(correction - alpha) + 720) % 360;
+}
+
+const CALM_MS = 600;
+const FAST_MS = 150;
+const FASTER_PER_DEGREE_MS = 26;
+
+export function smoothHeading(current: number, target: number, elapsedMs: number): number {
+  const difference = angleBetween(current, target);
+  const settleMs = Math.max(FAST_MS, CALM_MS - Math.abs(difference) * FASTER_PER_DEGREE_MS);
+  const next = current + difference * (1 - Math.exp(-elapsedMs / settleMs));
+  return (next + 360) % 360;
 }
 
 export function nearest<T extends LatLng>(point: LatLng, items: T[]): { item: T; meters: number } | null {

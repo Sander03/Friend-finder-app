@@ -44,7 +44,7 @@ Supabase
 
 **Ontgrendelen:** bij het opstarten met een bewaarde sessie, en na 30 s op de achtergrond, toont `app/(app)/_layout.tsx` het `LockScreen` als biometrisch ontgrendelen aan staat. Aanmelden met wachtwoord ontgrendelt meteen.
 
-**Locatie delen:** `useLocationSharing` volgt de GPS (`watchPosition`) en stuurt maximaal elke 15 s of na 10 m een update via `groupService.shareLocation`. Andere leden krijgen de wijziging via Realtime en laden de leden opnieuw.
+**Locatie delen:** `useLocationSharing` volgt de GPS (`watchPosition`) en filtert uitschieters en middelt bij stilstand (`steadyPosition`), en stuurt maximaal elke 15 s of na 5 m een update (stilstaand elke 60 s) via `groupService.shareLocation`. Andere leden krijgen de wijziging via Realtime en laden de leden opnieuw.
 
 ## Beslissingen (ADR)
 
@@ -67,4 +67,4 @@ Supabase
 | --- | --- | --- |
 | Gratis Supabase-project pauzeert na een week zonder gebruik | Aanmelden geeft "Failed to fetch" | Project vóór een demo openen; zie README |
 | Face ID werkt niet in Expo Go op iOS | Op een iPhone in Expo Go valt biometrie terug op de toegangscode | Testen op Android of met een EAS-build |
-| Batterijverbruik door GPS | Lege gsm op een festival | Upload begrensd tot elke 15 s of 10 m; delen kan gepauzeerd worden |
+| Batterijverbruik door GPS | Lege gsm op een festival | Upload begrensd tot elke 15 s of 5 m; delen kan gepauzeerd worden |

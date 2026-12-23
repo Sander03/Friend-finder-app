@@ -3,7 +3,7 @@
 ## Business
 
 - **Probleem:** op een festival, in een park of op het strand raak je je vrienden snel kwijt. Bellen lukt niet door lawaai of slecht bereik, en "ik sta bij het podium" helpt weinig.
-- **Oplossing:** een groep met een code van 6 tekens. De leden zien elkaar live op een radar of kaart, met afstand en richting. Een groep stopt automatisch na 24 uur.
+- **Oplossing:** een groep met een code van 6 tekens. De leden zien elkaar live op een radar of kaart, met afstand en richting. Een groep stopt automatisch na 1 dag, 3 dagen of 1 week (keuze van de maker).
 - **Doelgroep:** jongeren van 16 tot 30 jaar die in groep op stap gaan.
 - **Context:** schoolopdracht Mobile Applications (UCLL). Fase 1 was een PWA, fase 2 is de native app (deze versie, 2.0.0).
 

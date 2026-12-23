@@ -63,7 +63,7 @@ Delivery context: **Release 2.0.0** (native app). Layer tags: Front-End, Busines
 - **Epic:** E2 · **Lagen:** Front-End, Persistency · **Afhankelijk van:** Story_001
 - **Als** gebruiker **wil ik** een groep maken of meedoen met een code **zodat** mijn vrienden en ik elkaar zien.
 - **AC:**
-  1. Een nieuwe groep krijgt een code van 6 tekens en vervalt na 24 uur.
+  1. Een nieuwe groep krijgt een code van 6 tekens en vervalt na de gekozen duur: 1 dag (standaard), 3 dagen of 1 week.
   2. Met een geldige code kom je in de groep; met een ongeldige code zie je een foutmelding.
   3. Een groep verlaten vraagt bevestiging en wist je locatie.
 - **Testscenario's:** maken, meedoen, ongeldige code, verlaten.
@@ -79,12 +79,12 @@ Delivery context: **Release 2.0.0** (native app). Layer tags: Front-End, Busines
 
 - **Epic:** E3 · **Lagen:** Front-End, Integration, Persistency · **Afhankelijk van:** Story_004
 - **Als** groepslid **wil ik** mijn echte locatie delen en die van mijn vrienden live zien **zodat** we elkaar terugvinden.
-- **Regels:** update max. elke 15 s of na 10 m; demo-groep: verder dan 3 km → vaste plek, niets gedeeld.
+- **Regels:** update max. elke 15 s of na 5 m; demo-groep: verder dan 3 km → vaste plek, niets gedeeld.
 - **AC:**
   1. Bij het openen van de kaart vraagt de gsm toegang tot je locatie, met uitleg.
   2. Met toegang staat de stip in het midden op je echte positie en zien je vrienden je bewegen zonder te verversen.
   3. In de demo-groep, ver van het terrein, zie je de melding over de vaste plek.
-- **Testscenario's:** toestemming geven; wandelen (update na 10 m); tweede toestel ziet de beweging; demo-groep thuis.
+- **Testscenario's:** toestemming geven; wandelen (update na 5 m); tweede toestel ziet de beweging; demo-groep thuis.
 - **Regressie:** ja (manueel) · **Demo:** twee gsm's in dezelfde groep · **Waarde:** de native feature.
 
 ### Story_006 Pauzeren en geweigerde toestemming
@@ -122,6 +122,9 @@ Delivery context: **Release 2.0.0** (native app). Layer tags: Front-End, Busines
   1. Op de gsm staat bovenaan de radar de richting waarin ik kijk; de N schuift mee en namen blijven rechtop.
   2. De pijl bij "Vriend zoeken" wijst naar mijn vriend, ook als ik draai.
   3. Zonder kompas, en op het web, blijft het noorden bovenaan.
+  4. De beweging is vloeiend: ze trilt niet als ik stilsta en volgt vlot als ik draai.
+  5. De richting klopt of ik de gsm nu plat, schuin of rechtop houd.
+  6. Is mijn vriend dichterbij dan de GPS kan meten, dan staat er "Vlakbij" in plaats van een pijl.
 - **Regressie:** ja (unit tests voor de draaiing) · **Demo:** gsm plat houden en ronddraaien · **Waarde:** de juiste kant op zonder na te denken over windrichtingen.
 
 ---

@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase';
-import type { Group, GroupSummary, Member, Place } from '../types/Group';
+import type { Group, GroupDays, GroupSummary, Member, Place } from '../types/Group';
 
 interface GroupRow {
   id: string;
@@ -90,8 +90,8 @@ export async function joinGroup(code: string): Promise<string> {
   return data as string;
 }
 
-export async function createGroup(name: string, place: string): Promise<string> {
-  const { data, error } = await supabase.rpc('create_group', { p_name: name, p_place: place });
+export async function createGroup(name: string, place: string, days: GroupDays): Promise<string> {
+  const { data, error } = await supabase.rpc('create_group', { p_name: name, p_place: place, p_days: days });
   if (error !== null) throw new Error(error.message);
   return data as string;
 }

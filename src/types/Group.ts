@@ -1,3 +1,5 @@
+export type GroupDays = 1 | 3 | 7;
+
 export interface Group {
   id: string;
   name: string;

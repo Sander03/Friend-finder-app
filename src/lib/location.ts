@@ -1,11 +1,10 @@
 import * as Location from 'expo-location';
+import { DeviceMotion } from 'expo-sensors';
 import { Linking, Platform } from 'react-native';
+import { angleBetween, headingFromMotion } from './geo';
+import { steadyPosition, type Fix, type Position } from './steadyPosition';
 
-export interface Position {
-  lat: number;
-  lng: number;
-  accuracy: number | null;
-}
+export type { Position };
 
 export type PermissionState = 'unknown' | 'granted' | 'denied';
 
@@ -45,14 +44,23 @@ export function openPhoneSettings(): void {
   if (Platform.OS !== 'web') void Linking.openSettings();
 }
 
+const OLD_FIX_MS = 15_000;
+const OLD_FIX_ACCURACY_M = 100;
+
 export function watchPosition(onPosition: (position: Position) => void, onDenied: () => void): () => void {
+  let fix: Fix | null = null;
+  const report = (coords: { latitude: number; longitude: number; accuracy: number | null; speed: number | null }) => {
+    fix = steadyPosition(fix, { lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy }, coords.speed, Date.now());
+    onPosition(fix.position);
+  };
+
   if (Platform.OS === 'web') {
     if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
       onDenied();
       return () => {};
     }
     const id = navigator.geolocation.watchPosition(
-      (pos) => onPosition({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }),
+      (pos) => report(pos.coords),
       (error) => {
         if (error.code === error.PERMISSION_DENIED) onDenied();
       },
@@ -71,8 +79,12 @@ export function watchPosition(onPosition: (position: Position) => void, onDenied
       return;
     }
     const sub = await Location.watchPositionAsync(
-      { accuracy: Location.Accuracy.High, distanceInterval: 5, timeInterval: 5_000 },
-      (loc) => onPosition({ lat: loc.coords.latitude, lng: loc.coords.longitude, accuracy: loc.coords.accuracy }),
+      { accuracy: Location.Accuracy.High, distanceInterval: 0, timeInterval: 2_000 },
+      (loc) => {
+        if (stopped) return;
+        const isOld = Date.now() - loc.timestamp > OLD_FIX_MS;
+        report(isOld ? { ...loc.coords, accuracy: Math.max(OLD_FIX_ACCURACY_M, loc.coords.accuracy ?? 0), speed: null } : loc.coords);
+      },
     );
     if (stopped) sub.remove();
     else subscription = sub;
@@ -84,13 +96,32 @@ export function watchPosition(onPosition: (position: Position) => void, onDenied
   };
 }
 
+const MOTION_INTERVAL_MS = 50;
+
 export function watchHeading(onHeading: (degrees: number) => void): () => void {
   if (Platform.OS === 'web') return () => {};
 
   let subscription: Location.LocationSubscription | null = null;
+  let motion: { remove: () => void } | null = null;
+  let declination = 0;
   let stopped = false;
+
+  if (Platform.OS === 'android') {
+    DeviceMotion.isAvailableAsync()
+      .then((available) => {
+        if (stopped || !available) return;
+        DeviceMotion.setUpdateInterval(MOTION_INTERVAL_MS);
+        motion = DeviceMotion.addListener(({ rotation }) => {
+          if (!stopped && rotation) onHeading((headingFromMotion(rotation) + declination + 360) % 360);
+        });
+      })
+      .catch(() => {});
+  }
+
   Location.watchHeadingAsync(({ trueHeading, magHeading }) => {
-    if (!stopped) onHeading(trueHeading >= 0 ? trueHeading : magHeading);
+    if (stopped) return;
+    if (trueHeading >= 0) declination = angleBetween(magHeading, trueHeading);
+    if (motion === null) onHeading(trueHeading >= 0 ? trueHeading : magHeading);
   })
     .then((sub) => {
       if (stopped) sub.remove();
@@ -100,6 +131,7 @@ export function watchHeading(onHeading: (degrees: number) => void): () => void {
 
   return () => {
     stopped = true;
+    motion?.remove();
     subscription?.remove();
   };
 }
